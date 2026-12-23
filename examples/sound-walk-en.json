@@ -1,0 +1,212 @@
+{
+  "v": 1,
+  "meta": {
+    "title": "City sound walks",
+    "tags": []
+  },
+  "root": "root",
+  "nodes": {
+    "root": {
+      "id": "root",
+      "parentId": null,
+      "text": "City sound walks",
+      "icon": "lucide:mic",
+      "children": [
+        "b0",
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5"
+      ]
+    },
+    "b0": {
+      "id": "b0",
+      "parentId": "root",
+      "text": "Park at dawn",
+      "icon": "lucide:sun",
+      "side": "left",
+      "children": [
+        "b0n0",
+        "b0n1",
+        "b0n2"
+      ]
+    },
+    "b0n0": {
+      "id": "b0n0",
+      "parentId": "b0",
+      "text": "Morning runners",
+      "children": []
+    },
+    "b0n1": {
+      "id": "b0n1",
+      "parentId": "b0",
+      "text": "Birds on the lake",
+      "children": []
+    },
+    "b0n2": {
+      "id": "b0n2",
+      "parentId": "b0",
+      "text": "The first bus",
+      "children": []
+    },
+    "b1": {
+      "id": "b1",
+      "parentId": "root",
+      "text": "Interviews",
+      "icon": "lucide:users",
+      "side": "left",
+      "children": [
+        "b1n0",
+        "b1n1",
+        "b1n2"
+      ]
+    },
+    "b1n0": {
+      "id": "b1n0",
+      "parentId": "b1",
+      "text": "Breakfast vendor",
+      "children": []
+    },
+    "b1n1": {
+      "id": "b1n1",
+      "parentId": "b1",
+      "text": "Bike mechanic",
+      "children": []
+    },
+    "b1n2": {
+      "id": "b1n2",
+      "parentId": "b1",
+      "text": "Night bus driver",
+      "children": []
+    },
+    "b2": {
+      "id": "b2",
+      "parentId": "root",
+      "text": "Field trips",
+      "icon": "lucide:map-pin",
+      "side": "left",
+      "children": [
+        "b2n0",
+        "b2n1",
+        "b2n2"
+      ]
+    },
+    "b2n0": {
+      "id": "b2n0",
+      "parentId": "b2",
+      "text": "Wed · Old town",
+      "children": []
+    },
+    "b2n1": {
+      "id": "b2n1",
+      "parentId": "b2",
+      "text": "Fri · Pier",
+      "children": []
+    },
+    "b2n2": {
+      "id": "b2n2",
+      "parentId": "b2",
+      "text": "Sun · Night market",
+      "children": []
+    },
+    "b3": {
+      "id": "b3",
+      "parentId": "root",
+      "text": "Gear check",
+      "icon": "lucide:headphones",
+      "side": "right",
+      "children": [
+        "b3n0",
+        "b3n1",
+        "b3n2"
+      ]
+    },
+    "b3n0": {
+      "id": "b3n0",
+      "parentId": "b3",
+      "text": "Set input levels",
+      "children": [],
+      "done": true
+    },
+    "b3n1": {
+      "id": "b3n1",
+      "parentId": "b3",
+      "text": "Pack windscreen",
+      "children": [],
+      "done": false
+    },
+    "b3n2": {
+      "id": "b3n2",
+      "parentId": "b3",
+      "text": "Charge batteries",
+      "children": [],
+      "done": false
+    },
+    "b4": {
+      "id": "b4",
+      "parentId": "root",
+      "text": "Sound editing",
+      "icon": "lucide:music",
+      "side": "right",
+      "children": [
+        "b4n0",
+        "b4n1",
+        "b4n2"
+      ]
+    },
+    "b4n0": {
+      "id": "b4n0",
+      "parentId": "b4",
+      "text": "Pick ambient sound",
+      "children": []
+    },
+    "b4n1": {
+      "id": "b4n1",
+      "parentId": "b4",
+      "text": "Mark interview clips",
+      "children": []
+    },
+    "b4n2": {
+      "id": "b4n2",
+      "parentId": "b4",
+      "text": "Review first cut",
+      "children": []
+    },
+    "b5": {
+      "id": "b5",
+      "parentId": "root",
+      "text": "Podcast release",
+      "icon": "lucide:radio",
+      "side": "right",
+      "children": [
+        "b5n0",
+        "b5n1",
+        "b5n2"
+      ]
+    },
+    "b5n0": {
+      "id": "b5n0",
+      "parentId": "b5",
+      "text": "Draw a sound map",
+      "children": []
+    },
+    "b5n1": {
+      "id": "b5n1",
+      "parentId": "b5",
+      "text": "Write show notes",
+      "children": []
+    },
+    "b5n2": {
+      "id": "b5n2",
+      "parentId": "b5",
+      "text": "Gather feedback",
+      "children": []
+    }
+  },
+  "relations": [],
+  "layout": "mindmap",
+  "edge": "curve",
+  "themeId": "mint",
+  "bg": "dots"
+}

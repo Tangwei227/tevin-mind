@@ -1,0 +1,212 @@
+{
+  "v": 1,
+  "meta": {
+    "title": "城市声音采集计划",
+    "tags": []
+  },
+  "root": "root",
+  "nodes": {
+    "root": {
+      "id": "root",
+      "parentId": null,
+      "text": "城市声音采集计划",
+      "icon": "lucide:mic",
+      "children": [
+        "b0",
+        "b1",
+        "b2",
+        "b3",
+        "b4",
+        "b5"
+      ]
+    },
+    "b0": {
+      "id": "b0",
+      "parentId": "root",
+      "text": "清晨的公园",
+      "icon": "lucide:sun",
+      "side": "left",
+      "children": [
+        "b0n0",
+        "b0n1",
+        "b0n2"
+      ]
+    },
+    "b0n0": {
+      "id": "b0n0",
+      "parentId": "b0",
+      "text": "晨练的脚步",
+      "children": []
+    },
+    "b0n1": {
+      "id": "b0n1",
+      "parentId": "b0",
+      "text": "湖面的鸟鸣",
+      "children": []
+    },
+    "b0n2": {
+      "id": "b0n2",
+      "parentId": "b0",
+      "text": "远处的早班车",
+      "children": []
+    },
+    "b1": {
+      "id": "b1",
+      "parentId": "root",
+      "text": "街头访谈",
+      "icon": "lucide:users",
+      "side": "left",
+      "children": [
+        "b1n0",
+        "b1n1",
+        "b1n2"
+      ]
+    },
+    "b1n0": {
+      "id": "b1n0",
+      "parentId": "b1",
+      "text": "早餐摊摊主",
+      "children": []
+    },
+    "b1n1": {
+      "id": "b1n1",
+      "parentId": "b1",
+      "text": "修车师傅",
+      "children": []
+    },
+    "b1n2": {
+      "id": "b1n2",
+      "parentId": "b1",
+      "text": "夜班公交司机",
+      "children": []
+    },
+    "b2": {
+      "id": "b2",
+      "parentId": "root",
+      "text": "录音路线",
+      "icon": "lucide:map-pin",
+      "side": "left",
+      "children": [
+        "b2n0",
+        "b2n1",
+        "b2n2"
+      ]
+    },
+    "b2n0": {
+      "id": "b2n0",
+      "parentId": "b2",
+      "text": "周三 · 老街",
+      "children": []
+    },
+    "b2n1": {
+      "id": "b2n1",
+      "parentId": "b2",
+      "text": "周五 · 码头",
+      "children": []
+    },
+    "b2n2": {
+      "id": "b2n2",
+      "parentId": "b2",
+      "text": "周日 · 夜市",
+      "children": []
+    },
+    "b3": {
+      "id": "b3",
+      "parentId": "root",
+      "text": "出发前检查",
+      "icon": "lucide:headphones",
+      "side": "right",
+      "children": [
+        "b3n0",
+        "b3n1",
+        "b3n2"
+      ]
+    },
+    "b3n0": {
+      "id": "b3n0",
+      "parentId": "b3",
+      "text": "测试录音电平",
+      "children": [],
+      "done": true
+    },
+    "b3n1": {
+      "id": "b3n1",
+      "parentId": "b3",
+      "text": "带上防风罩",
+      "children": [],
+      "done": false
+    },
+    "b3n2": {
+      "id": "b3n2",
+      "parentId": "b3",
+      "text": "备好替换电池",
+      "children": [],
+      "done": false
+    },
+    "b4": {
+      "id": "b4",
+      "parentId": "root",
+      "text": "剪辑与混音",
+      "icon": "lucide:music",
+      "side": "right",
+      "children": [
+        "b4n0",
+        "b4n1",
+        "b4n2"
+      ]
+    },
+    "b4n0": {
+      "id": "b4n0",
+      "parentId": "b4",
+      "text": "筛选环境声",
+      "children": []
+    },
+    "b4n1": {
+      "id": "b4n1",
+      "parentId": "b4",
+      "text": "标记访谈片段",
+      "children": []
+    },
+    "b4n2": {
+      "id": "b4n2",
+      "parentId": "b4",
+      "text": "试听第一版",
+      "children": []
+    },
+    "b5": {
+      "id": "b5",
+      "parentId": "root",
+      "text": "播客发布",
+      "icon": "lucide:radio",
+      "side": "right",
+      "children": [
+        "b5n0",
+        "b5n1",
+        "b5n2"
+      ]
+    },
+    "b5n0": {
+      "id": "b5n0",
+      "parentId": "b5",
+      "text": "绘制声音地图",
+      "children": []
+    },
+    "b5n1": {
+      "id": "b5n1",
+      "parentId": "b5",
+      "text": "写单集简介",
+      "children": []
+    },
+    "b5n2": {
+      "id": "b5n2",
+      "parentId": "b5",
+      "text": "收集听众反馈",
+      "children": []
+    }
+  },
+  "relations": [],
+  "layout": "mindmap",
+  "edge": "curve",
+  "themeId": "mint",
+  "bg": "dots"
+}
