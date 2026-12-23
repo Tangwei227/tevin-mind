@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { create } from 'zustand'
 import { computeLayout } from '../core/layout'
 import { cloneDocWithNewIds, templateDoc } from '../core/templates'
@@ -46,7 +47,7 @@ export async function refreshTemplates() {
 /** Save the open map as a template. Returns the template id. */
 export async function saveAsTemplate(name?: string): Promise<string> {
   const doc = useDoc.getState().doc
-  if (!doc) throw new Error('Open a map first')
+  if (!doc) throw new Error(t('Open a map first', '请先打开一张导图'))
   const tpl = templateDoc(doc, name ?? plainTitle(doc))
   const id = uid(12)
   await templateStore.save(id, tpl)
@@ -61,11 +62,11 @@ export async function deleteTemplate(id: string) {
 
 /** A new map from a user template (every node gets a new id). Returns the new map id. */
 export async function createMapFromUserTemplate(id: string): Promise<string> {
-  const t = useTemplates.getState().items.find((x) => x.id === id)
-  if (!t) throw new Error('That template is gone')
-  const doc = cloneDocWithNewIds(t.doc)
+  const template = useTemplates.getState().items.find((x) => x.id === id)
+  if (!template) throw new Error(t('That template is gone', '此模板已不存在'))
+  const doc = cloneDocWithNewIds(template.doc)
   const now = Date.now()
-  doc.meta = { id: uid(12), title: t.name, createdAt: now, updatedAt: now, nodeCount: Object.keys(doc.nodes).length, tags: [], trashedAt: null }
+  doc.meta = { id: uid(12), title: template.name, createdAt: now, updatedAt: now, nodeCount: Object.keys(doc.nodes).length, tags: [], trashedAt: null }
   prepareForSave(doc)
   await store.save(doc)
   void refreshLibrary()

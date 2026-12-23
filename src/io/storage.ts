@@ -74,29 +74,36 @@ let idb: Promise<IDBDatabase> | null = null
 
 function openIdb(): Promise<IDBDatabase> {
   idb ??= new Promise((resolve, reject) => {
-    // version 4 adds `syncbase` (src/sync/baseStore.ts): what Cloud sync last agreed on. It is never synced itself.
-    const req = indexedDB.open('mindroot', 4)
+    // Desktop baselines and local recovery points must survive a Cloud sign-out (which clears syncbase).
+    const req = indexedDB.open('mindroot', 5)
     req.onupgradeneeded = () => {
       const db = req.result
       if (!db.objectStoreNames.contains('maps')) db.createObjectStore('maps')
       if (!db.objectStoreNames.contains('assets')) db.createObjectStore('assets')
       if (!db.objectStoreNames.contains('templates')) db.createObjectStore('templates')
       if (!db.objectStoreNames.contains('syncbase')) db.createObjectStore('syncbase')
+      if (!db.objectStoreNames.contains('desktop')) db.createObjectStore('desktop')
     }
-    req.onsuccess = () => resolve(req.result)
-    req.onerror = () => reject(req.error)
+    req.onsuccess = () => {
+      req.result.onversionchange = () => { req.result.close(); idb = null }
+      resolve(req.result)
+    }
+    req.onerror = () => { idb = null; reject(req.error) }
   })
   // Ask the browser not to delete the maps when the disk is full. Browsers can refuse; that is not an error.
   void navigator.storage?.persist?.().catch(() => {})
   return idb
 }
 
-export async function idbTx<T>(storeName: 'maps' | 'assets' | 'templates' | 'syncbase', mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+export async function idbTx<T>(storeName: 'maps' | 'assets' | 'templates' | 'syncbase' | 'desktop', mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   const db = await openIdb()
   return new Promise((resolve, reject) => {
-    const req = fn(db.transaction(storeName, mode).objectStore(storeName))
-    req.onsuccess = () => resolve(req.result)
-    req.onerror = () => reject(req.error)
+    // A successful put may still abort at commit (notably when the browser
+    // runs out of quota). Never acknowledge a sync or delete a map before then.
+    const tx = db.transaction(storeName, mode)
+    const req = fn(tx.objectStore(storeName))
+    tx.oncomplete = () => resolve(req.result)
+    tx.onabort = () => reject(tx.error ?? req.error ?? new Error('Storage transaction aborted'))
   })
 }
 

@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import type { MapDoc } from '../core/types'
 
 export type ThemeMode = 'light' | 'dark' | 'system'
+export type CanvasTool = 'pan' | 'select'
 export type Route = { name: 'dashboard' } | { name: 'editor'; id: string } | { name: 'tasks' } | { name: 'capture' }
 
 export interface Toast {
@@ -24,6 +25,7 @@ export interface PromptRequest {
   body?: string
   placeholder?: string
   multiline?: boolean
+  allowEmpty?: boolean
   confirmLabel: string
   initial?: string
   submit?: (value: string, state: { cancelled(): boolean; status(text: string): void }) => Promise<string | void>
@@ -36,6 +38,7 @@ interface UiState {
   route: Route
   themeMode: ThemeMode
   dark: boolean
+  canvasTool: CanvasTool
   inspectorOpen: boolean
   outlineOpen: boolean
   paletteOpen: boolean
@@ -72,6 +75,14 @@ function systemDark() {
   return typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches
 }
 
+function readCanvasTool(): CanvasTool {
+  try {
+    return localStorage.getItem('mr.canvasTool') === 'select' ? 'select' : 'pan'
+  } catch {
+    return 'pan'
+  }
+}
+
 export function parseRoute(hash: string): Route {
   const m = /^#\/m\/([A-Za-z0-9_-]+)/.exec(hash)
   if (hash.startsWith('#/tasks')) return { name: 'tasks' }
@@ -85,6 +96,7 @@ export const useUi = create<UiState>(() => ({
   route: parseRoute(typeof location !== 'undefined' ? location.hash : ''),
   themeMode: mode,
   dark: mode === 'dark' || (mode === 'system' && systemDark()),
+  canvasTool: readCanvasTool(),
   inspectorOpen: typeof innerWidth === 'undefined' ? true : innerWidth >= 1100,
   outlineOpen: false,
   paletteOpen: false,
@@ -137,6 +149,10 @@ export function toast(text: string, kind: Toast['kind'] = 'info', action?: Toast
 export const dismissToast = (id: number) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) }))
 
 export const ui = {
+  setCanvasTool: (canvasTool: CanvasTool) => {
+    set({ canvasTool })
+    try { localStorage.setItem('mr.canvasTool', canvasTool) } catch { /* session only */ }
+  },
   toggleInspector: () => set((s) => ({ inspectorOpen: !s.inspectorOpen })),
   setInspector: (inspectorOpen: boolean) => set({ inspectorOpen }),
   setCompare: (compare: UiState['compare']) => set({ compare }),

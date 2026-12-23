@@ -1,3 +1,4 @@
+import { isTask } from './tasks'
 import type { FontId, MindNode } from './types'
 
 export const FONT_FAMILY =
@@ -66,6 +67,36 @@ export interface Wrapped {
 
 const wrapCache = new Map<string, Wrapped>()
 
+const graphemes = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null
+
+/** Emit full lines of an oversized word, leaving the last line available to the next word. */
+function breakWord(word: string, font: string, maxWidth: number, lines: string[]): string {
+  const text = word.trimEnd()
+  const chars = graphemes ? Array.from(graphemes.segment(text), part => part.segment) : Array.from(text)
+  let start = 0
+  while (start < chars.length) {
+    const remaining = chars.length - start
+    const prefix = (length: number) => chars.slice(start, start + length).join('')
+    // Grow a local search window, then bisect it. Never measure the entire remaining
+    // suffix on every line. Even an oversized single grapheme must make progress.
+    let low = 1
+    let high = Math.min(remaining, 2)
+    while (high < remaining && textWidth(prefix(high), font) <= maxWidth) {
+      low = high
+      high = Math.min(remaining, high * 2)
+    }
+    while (low < high) {
+      const mid = Math.ceil((low + high) / 2)
+      if (textWidth(prefix(mid), font) <= maxWidth) low = mid
+      else high = mid - 1
+    }
+    if (low === remaining) break
+    lines.push(prefix(low))
+    start += low
+  }
+  return chars.slice(start).join('') + word.slice(text.length)
+}
+
 /** Greedy word wrap that also breaks over-long words. Explicit "\n" always breaks. */
 export function wrapText(text: string, font: string, maxWidth: number): Wrapped {
   const key = font + '|' + maxWidth + '|' + text
@@ -73,31 +104,19 @@ export function wrapText(text: string, font: string, maxWidth: number): Wrapped 
   if (hit) return hit
   const lines: string[] = []
   for (const para of text.split('\n')) {
-    if (para === '') {
-      lines.push('')
-      continue
-    }
     let line = ''
     for (const word of para.match(/\S+\s*|\s+/g) ?? []) {
-      const tryLine = line + word
-      if (textWidth(tryLine.trimEnd(), font) <= maxWidth || line === '') {
-        line = tryLine
-        // a single word wider than the box: hard-break by characters
-        while (textWidth(line.trimEnd(), font) > maxWidth && [...line].length > 1) {
-          const chars = [...line]
-          let cut = chars.length - 1
-          while (cut > 1 && textWidth(chars.slice(0, cut).join(''), font) > maxWidth) cut--
-          lines.push(chars.slice(0, cut).join(''))
-          line = chars.slice(cut).join('')
-        }
-      } else {
-        lines.push(line.trimEnd())
-        line = word
+      const candidate = line + word
+      if (textWidth(candidate.trimEnd(), font) <= maxWidth) {
+        line = candidate
+        continue
       }
+      if (line) lines.push(line.trimEnd())
+      line = textWidth(word.trimEnd(), font) > maxWidth ? breakWord(word, font, maxWidth, lines) : word
     }
     lines.push(line.trimEnd())
   }
-  const width = Math.max(0, ...lines.map((l) => textWidth(l, font)))
+  const width = lines.reduce((max, line) => Math.max(max, textWidth(line, font)), 0)
   const res = { lines, width }
   if (wrapCache.size > 5000) wrapCache.clear()
   wrapCache.set(key, res)
@@ -135,7 +154,7 @@ export function depthStyle(depth: number) {
 }
 
 export function badgeCount(n: MindNode): number {
-  return (n.notes?.trim() ? 1 : 0) + (n.link ? 1 : 0) + (n.checklist?.length ? 1 : 0) + (n.tags?.length ? 1 : 0) + (n.mapLink ? 1 : 0)
+  return (n.notes?.trim() ? 1 : 0) + (n.link ? 1 : 0) + (isTask(n) ? 1 : 0) + (n.checklist?.length ? 1 : 0) + (n.tags?.length ? 1 : 0) + (n.mapLink ? 1 : 0)
 }
 
 /** `textOverride` lets the editor measure the live draft while typing. */

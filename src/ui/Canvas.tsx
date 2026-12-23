@@ -1,4 +1,5 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useT } from '../i18n'
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { DASH, edgePath, hitRelation, relationPath } from '../core/edges'
 import { hitTest, type LayoutResult } from '../core/layout'
 import { tagFilterState } from '../core/tags'
@@ -7,7 +8,7 @@ import type { Box, MapDoc } from '../core/types'
 import { isRtl, makeVisualContext, nodeVisual } from '../core/visual'
 import { openExternal } from '../io/files'
 import { inTextField } from '../state/clipboard'
-import { addFloatAt, commit, connectNodes, dropNodes, select, setConnectFrom, startEdit, toggleCollapse, useDoc, type DropDest } from '../state/doc'
+import { addFloatAt, commit, connectNodes, dropNodes, select, selectRange, setConnectFrom, startEdit, toggleCollapse, toggleSelect, useDoc, type DropDest } from '../state/doc'
 import { useSearch } from '../state/search'
 import { ui, useUi } from '../state/ui'
 import { MAX_ZOOM, MIN_ZOOM, screenToWorld, setView, setViewport, useView, zoomAt } from '../state/view'
@@ -30,7 +31,7 @@ interface DragState {
 
 type Gesture =
   | { kind: 'pan'; sx: number; sy: number; vx: number; vy: number; moved: boolean }
-  | { kind: 'press'; id: string; sx: number; sy: number }
+  | { kind: 'press'; id: string; sx: number; sy: number; single: boolean }
   | { kind: 'drag'; sx: number; sy: number }
   | { kind: 'marquee'; sx: number; sy: number; base: string[] }
   | { kind: 'pinch'; dist: number; k: number }
@@ -103,8 +104,12 @@ interface Props {
 
 export function Canvas({ doc, layout, onContext }: Props) {
   const ref = useRef<HTMLDivElement>(null)
+  const tr = useT()
   const view = useView()
   const dark = useUi((s) => s.dark)
+  const tool = useUi((s) => s.canvasTool)
+  const presentActive = usePresent((s) => s.active)
+  const selecting = tool === 'select' && !presentActive
   const selection = useDoc((s) => s.selection)
   const editingId = useDoc((s) => s.editingId)
   const connectFrom = useDoc((s) => s.connectFrom)
@@ -128,7 +133,7 @@ export function Canvas({ doc, layout, onContext }: Props) {
   }, [doc, layout, vctx])
 
   // ---- viewport size ----
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
     const ro = new ResizeObserver(() => setViewport(el.clientWidth, el.clientHeight))
@@ -185,32 +190,36 @@ export function Canvas({ doc, layout, onContext }: Props) {
   }
 
   const onPointerDown = (e: React.PointerEvent) => {
+    if (e.button !== 0 && e.button !== 1) return
+    const target = e.target as HTMLElement
+    if (target.closest('[data-collapse],[data-badge],.node-edit')) return
     const el = ref.current!
     const p = local(e)
+    el.focus({ preventScroll: true })
+    el.setPointerCapture(e.pointerId)
     pointers.current.set(e.pointerId, p)
-    if (!(e.target as HTMLElement).closest('.node-edit')) el.focus({ preventScroll: true })
 
     if (pointers.current.size === 2) {
       const [a, b] = [...pointers.current.values()]
       gesture.current = { kind: 'pinch', dist: Math.hypot(a.x - b.x, a.y - b.y), k: useView.getState().k }
       setDrag(null)
       setMarquee(null)
+      setPanning(false)
       return
     }
-    if ((e.target as HTMLElement).closest('[data-collapse],[data-badge],.node-edit')) return
-    el.setPointerCapture(e.pointerId)
 
-    const nodeEl = (e.target as HTMLElement).closest('[data-node-id]') as HTMLElement | null
+    const nodeEl = target.closest<HTMLElement>('[data-node-id]')
     const v = useView.getState()
+    const multiple = e.shiftKey || e.metaKey || e.ctrlKey
 
-    if (e.button === 1 || (e.button === 0 && !nodeEl && !e.shiftKey)) {
+    if (e.button === 1 || (!nodeEl && !selecting && !e.shiftKey)) {
       gesture.current = { kind: 'pan', sx: p.x, sy: p.y, vx: v.x, vy: v.y, moved: false }
       setPanning(true)
       return
     }
-    if (e.button === 2) return
     if (!nodeEl) {
-      gesture.current = { kind: 'marquee', sx: p.x, sy: p.y, base: e.metaKey || e.ctrlKey ? selRef.current : [] }
+      const extend = e.metaKey || e.ctrlKey || (selecting && e.shiftKey)
+      gesture.current = { kind: 'marquee', sx: p.x, sy: p.y, base: extend ? selRef.current : [] }
       return
     }
     const id = nodeEl.dataset.nodeId!
@@ -219,11 +228,14 @@ export function Canvas({ doc, layout, onContext }: Props) {
       else setConnectFrom(null)
       return
     }
-    if (e.shiftKey || e.metaKey || e.ctrlKey) {
-      const sel = selRef.current
-      select(sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id])
-    } else if (!selRef.current.includes(id)) select([id])
-    gesture.current = { kind: 'press', id, sx: p.x, sy: p.y }
+    const wasSelected = selRef.current.includes(id)
+    if (e.shiftKey) selectRange(id)
+    else if (e.metaKey || e.ctrlKey) {
+      toggleSelect(id)
+      if (wasSelected) return // Removing a node must not drag the remaining selection.
+    } else if (!wasSelected) select([id])
+    // Releasing Shift or Command before the mouse must not clear a multi-selection.
+    gesture.current = { kind: 'press', id, sx: p.x, sy: p.y, single: !multiple }
   }
 
   const onPointerMove = (e: React.PointerEvent) => {
@@ -287,7 +299,7 @@ export function Canvas({ doc, layout, onContext }: Props) {
     const p = local(e)
 
     if (g.kind === 'pan' && !g.moved && !cancelled && e.button === 0) select([])
-    if (g.kind === 'press' && !cancelled && !e.shiftKey && !e.metaKey && !e.ctrlKey && selRef.current.length > 1) select([g.id])
+    if (g.kind === 'press' && !cancelled && g.single && selRef.current.length > 1) select([g.id])
     if (g.kind === 'drag') {
       const d = drag
       setDrag(null)
@@ -352,7 +364,10 @@ export function Canvas({ doc, layout, onContext }: Props) {
     const p = local(e)
     const w = screenToWorld(p.x, p.y)
     const hit = hitTest(layout, w.x, w.y, undefined, 2)
-    if (hit) return startEdit(hit)
+    if (hit) {
+      if (!e.shiftKey && !e.metaKey && !e.ctrlKey) startEdit(hit)
+      return
+    }
     const rel = hitRelation(doc.relations, layout.boxes, w.x, w.y, 10 / useView.getState().k)
     if (rel) return setEditingRel(rel)
     // empty canvas: a new floating node (Shift = sticky note)
@@ -380,7 +395,6 @@ export function Canvas({ doc, layout, onContext }: Props) {
   const matches = useMemo(() => new Set(search.hits.map((h) => h.id)), [search.hits])
   const searching = search.query.trim() !== ''
   const selSet = useMemo(() => new Set(selection), [selection])
-  const presentActive = usePresent((s) => s.active)
   const presentStep = usePresent((s) => s.step)
   const presentSteps = usePresent((s) => s.steps)
   // ids shown so far in a presentation; null when not presenting
@@ -423,11 +437,11 @@ export function Canvas({ doc, layout, onContext }: Props) {
     <div
       ref={ref}
       className={`canvas${panning ? ' panning' : ''}${connectFrom ? ' connecting' : ''}`}
-      style={background}
+      style={{ ...background, cursor: selecting && !panning && !connectFrom ? 'default' : undefined }}
       tabIndex={-1}
       data-testid="canvas"
       role="tree"
-      aria-label="Mind map"
+      aria-label={tr('Mind map', '思维导图')}
       aria-multiselectable="true"
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -509,11 +523,11 @@ export function Canvas({ doc, layout, onContext }: Props) {
           return (
             <input
               autoFocus
-              aria-label="Link label"
+              aria-label={tr('Link label', '关联线标签')}
               className="field"
               dir="auto"
               defaultValue={r.label ?? ''}
-              placeholder="Label"
+              placeholder={tr('Label', '标签')}
               style={{ position: 'absolute', left: mid.x, top: mid.y, transform: 'translate(-50%, -50%)', width: 140, height: 28, textAlign: 'center', zIndex: 6 }}
               onPointerDown={(e) => e.stopPropagation()}
               onDoubleClick={(e) => e.stopPropagation()}

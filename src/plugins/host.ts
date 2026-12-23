@@ -136,7 +136,15 @@ function createContext(plugin: Plugin, l: Loaded, isBuiltin: boolean): PluginCon
     },
     commands: {
       register(c) {
-        const entry = { id: `${pid}:${c.id}`, title: c.title, group: c.group ?? m.name, hint: c.hint, run: () => void Promise.resolve(c.run()).catch((e) => toast(`${m.name}: ${e instanceof Error ? e.message : e}`, 'error')), pluginId: pid }
+        // Built-in commands expose translated names that can change after registration.
+        const entry = {
+          id: `${pid}:${c.id}`,
+          get title() { return c.title },
+          get group() { return c.group ?? m.name },
+          hint: c.hint,
+          run: () => void Promise.resolve(c.run()).catch((e) => toast(`${m.name}: ${e instanceof Error ? e.message : e}`, 'error')),
+          pluginId: pid,
+        }
         set((s) => ({ commands: [...s.commands.filter((x) => x.id !== entry.id), entry] }))
         return track(l, { dispose: () => set((s) => ({ commands: s.commands.filter((x) => x.id !== entry.id) })) })
       },

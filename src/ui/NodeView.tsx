@@ -1,9 +1,15 @@
+import { isTask } from '../core/tasks'
+import { ui } from '../state/ui'
+import { editLink } from './editLink'
+import { copyMapImage } from './copyMapImage'
+import { useT } from '../i18n'
+import { useShortcutHint, matchShortcut } from '../state/shortcuts'
 import { memo, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
-import { ArrowUpRight, Hash, Link2, Minus, NotebookText, SquareCheckBig } from 'lucide-react'
+import { ArrowUpRight, Circle, CircleCheck, Hash, Link2, Minus, NotebookText, SquareCheckBig } from 'lucide-react'
 import { PLACEHOLDER, type NodeMetrics } from '../core/measure'
 import type { Box, MindNode } from '../core/types'
 import { isRtl, type NodeVisual } from '../core/visual'
-import { addChild, addSibling, endEdit, setDraft, useDoc } from '../state/doc'
+import { addChild, addSibling, commit, endEdit, setDraft, useDoc } from '../state/doc'
 import { NodeIcon } from './icons'
 
 export interface NodeViewProps {
@@ -31,6 +37,8 @@ export interface NodeViewProps {
 }
 
 function NodeViewImpl({ node, box, m, vis, side, selected, editing, dim, soft, stepHidden, level, peer, match, dropInto, dragging, connecting }: NodeViewProps) {
+  const tr = useT()
+  const hint = useShortcutHint()
   const plain = !vis.fill && !vis.stroke
   const style: CSSProperties = {
     transform: `translate(${box.x}px, ${box.y}px)`,
@@ -58,7 +66,7 @@ function NodeViewImpl({ node, box, m, vis, side, selected, editing, dim, soft, s
       aria-level={level}
       aria-selected={selected}
       aria-expanded={node.children.length ? !node.collapsed : undefined}
-      aria-label={node.text.replace(/\s+/g, ' ').trim() || 'New idea'}
+      aria-label={node.text.replace(/\s+/g, ' ').trim() || tr(PLACEHOLDER, '新想法')}
     >
       <div style={{ display: 'flex', padding: `${m.padY}px ${m.padX}px 0`, height: m.lines.length * m.lineH }}>
         {node.icon && (
@@ -70,7 +78,7 @@ function NodeViewImpl({ node, box, m, vis, side, selected, editing, dim, soft, s
           {editing ? (
             <Editor node={node} m={m} width={textW} />
           ) : node.text === '' ? (
-            <div className="node-text" style={{ opacity: 0.55, height: m.lineH }}>{PLACEHOLDER}</div>
+            <div className="node-text" style={{ opacity: 0.55, height: m.lineH }}>{tr(PLACEHOLDER, '新想法')}</div>
           ) : (
             m.lines.map((line, i) => (
               <div key={i} className="node-text" dir={isRtl(line) ? 'rtl' : 'ltr'} style={{ height: m.lineH }}>
@@ -82,16 +90,29 @@ function NodeViewImpl({ node, box, m, vis, side, selected, editing, dim, soft, s
         {m.badgeW > 0 && (
           <span style={{ width: m.badgeW, flex: 'none', display: 'flex', gap: 2, justifyContent: 'flex-end', alignItems: 'flex-start', height: m.lineH, paddingTop: (m.lineH - 14) / 2 }}>
             {node.notes?.trim() && (
-              <span data-badge="notes" title="Has notes" style={badge}><NotebookText size={13} /></span>
+              <span data-badge="notes" title={tr('Has notes', '有备注')} style={badge}><NotebookText size={13} /></span>
             )}
             {node.link && (
               <span data-badge="link" title={node.link} style={badge}><Link2 size={13} /></span>
             )}
+            {isTask(node) && (
+              <button type="button" role="checkbox" aria-checked={!!node.done} data-badge="task"
+                aria-label={tr('Task', '任务') + ' ' + node.text}
+                title={node.done ? tr('Mark incomplete', '标记为未完成') : tr('Mark complete', '标记为已完成')}
+                style={badge} className="cursor-pointer"
+                onKeyDown={e => { if (e.key === ' ' || e.key === 'Enter') e.stopPropagation() }}
+                onClick={e => {
+                  e.stopPropagation()
+                  commit(d => { d.nodes[node.id].done = !d.nodes[node.id].done })
+                }}>
+                {node.done ? <CircleCheck size={14} /> : <Circle size={14} />}
+              </button>
+            )}
             {node.checklist?.length ? (
-              <span data-badge="check" title="Checklist" style={badge}><SquareCheckBig size={13} /></span>
+              <span data-badge="check" title={tr('Checklist', '清单')} style={badge}><SquareCheckBig size={13} /></span>
             ) : null}
             {node.mapLink ? (
-              <span data-badge="maplink" title="Linked map (click to open)" style={badge}><ArrowUpRight size={13} /></span>
+              <span data-badge="maplink" title={tr('Linked map (click to open)', '点击打开关联导图')} style={badge}><ArrowUpRight size={13} /></span>
             ) : null}
             {node.tags?.length ? (
               <span data-badge="tags" title={node.tags.map((t) => `#${t}`).join(' ')} style={badge}><Hash size={13} /></span>
@@ -120,8 +141,8 @@ function NodeViewImpl({ node, box, m, vis, side, selected, editing, dim, soft, s
           data-collapse={node.id}
           className={node.collapsed ? 'collapse-dot' : 'collapse-btn'}
           style={{ ['--dotc' as string]: vis.accent, ...buttonPosition(side, box.w, box.h, node.collapsed ? 22 : 20, -6) }}
-          aria-label={node.collapsed ? `Expand (${node.children.length} hidden)` : 'Collapse'}
-          title={node.collapsed ? 'Expand (Space)' : 'Collapse (Space)'}
+          aria-label={node.collapsed ? tr(`Expand (${node.children.length} hidden)`, `展开（已隐藏 ${node.children.length} 个子节点）`) : tr('Collapse', '折叠')}
+          title={(node.collapsed ? tr('Expand', '展开') : tr('Collapse', '折叠')) + ' (' + hint('collapse') + ')'}
         >
           {node.collapsed ? node.children.length : <Minus size={12} strokeWidth={2.75} />}
         </button>
@@ -149,6 +170,7 @@ const badge: CSSProperties = { display: 'grid', placeItems: 'center', width: 16,
 
 /** In-place text editor. Its draft text feeds the layout so the node grows while you type. */
 function Editor({ node, m, width }: { node: MindNode; m: NodeMetrics; width: number }) {
+  const tr = useT()
   const ref = useRef<HTMLTextAreaElement>(null)
   const [value, setValue] = useState(node.text)
   const rtl = isRtl(value)
@@ -157,7 +179,8 @@ function Editor({ node, m, width }: { node: MindNode; m: NodeMetrics; width: num
     const el = ref.current
     if (!el) return
     el.focus({ preventScroll: true })
-    el.select()
+    if (useDoc.getState().editAtEnd) el.setSelectionRange(el.value.length, el.value.length)
+    else el.select()
   }, [])
 
   const finish = (then?: 'sibling' | 'child') => {
@@ -179,7 +202,7 @@ function Editor({ node, m, width }: { node: MindNode; m: NodeMetrics; width: num
       rows={m.lines.length}
       spellCheck
       lang={rtl ? 'fa' : undefined}
-      placeholder={PLACEHOLDER}
+      placeholder={tr(PLACEHOLDER, '新想法')}
       style={{ font: 'inherit', lineHeight: `${m.lineH}px`, height: m.lines.length * m.lineH, width: Math.max(width, 20) }}
       onChange={(e) => {
         setValue(e.target.value)
@@ -190,13 +213,24 @@ function Editor({ node, m, width }: { node: MindNode; m: NodeMetrics; width: num
       onKeyDown={(e) => {
         e.stopPropagation()
         if (e.nativeEvent.isComposing || e.keyCode === 229) return
-        if (e.key === 'Enter' && !e.shiftKey) {
+        // Preserve normal typing and Shift+Enter for newlines. A remapped
+        // create action can also finish the current idea and start the next.
+        if (e.key === 'Enter' && e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey) return
+        const action = matchShortcut(e.nativeEvent)
+        if ((e.metaKey || e.ctrlKey || /^F\d+$/.test(e.key)) && (action === 'link' || action === 'palette' || action === 'copy-image')) {
+          // Include the latest text when linking or copying the map.
+          finish()
           e.preventDefault()
-          finish(e.metaKey || e.ctrlKey ? undefined : 'sibling')
-        } else if (e.key === 'Tab') {
+          if (action === 'link') void editLink(node.id)
+          else if (action === 'palette') ui.setPalette(true)
+          else void copyMapImage()
+          return
+        }
+        const commandKey = e.metaKey || e.ctrlKey || e.key === 'Tab' || e.key === 'Enter' || /^F\d+$/.test(e.key)
+        if (commandKey && (action === 'sibling' || action === 'child')) {
           e.preventDefault()
-          finish(e.shiftKey ? undefined : 'child')
-        } else if (e.key === 'Escape') {
+          finish(action)
+        } else if (e.key === 'Enter' || e.key === 'Tab' || e.key === 'Escape') {
           e.preventDefault()
           finish()
         }

@@ -4,7 +4,7 @@ A built-in plugin that works with the model you choose. It is on by default and 
 
 ## Make a new map from a topic or a text
 
-On the dashboard, press **Generate with AI** (or ⌘K → "AI: New map from a topic or text" in the editor). Type a topic ("Plan a product launch for a mobile app"), or paste notes, an article or a transcript. Press **Make the map** (or ⌘ Enter).
+On the dashboard, press **Generate with AI** (or ⌘P → "AI: New map from a topic or text" in the editor). Type a topic ("Plan a product launch for a mobile app"), or paste notes, an article or a transcript. Press **Make the map** (or ⌘ Enter).
 
 - A short topic gives a map from what the model knows. A longer text gives a map of what the text says.
 - The map has a title, 4 to 7 main branches and a few ideas under each one. It opens in the editor, and it is a normal map: change it as you like.
@@ -14,7 +14,7 @@ On the dashboard, press **Generate with AI** (or ⌘K → "AI: New map from a to
 
 Only the text you typed or pasted is sent (at most 12,000 characters). No map and no other data goes with it. The answer is limited to 150 ideas of 200 characters, 5 levels deep.
 
-## Commands for the open map (⌘K → "AI: …")
+## Commands for the open map (⌘P → "AI: …")
 
 | Command | What it does |
 |---|---|

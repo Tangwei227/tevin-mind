@@ -18,7 +18,7 @@ test('compare a map with its copy: changed and added ideas are outlined, and bot
   await page.keyboard.type('Delta')
   await page.keyboard.press('Escape')
 
-  await page.keyboard.press('Control+k')
+  await page.keyboard.press('Control+p')
   await page.getByPlaceholder(/command/i).fill('Compare with another map')
   await page.keyboard.press('Enter')
   await page.getByRole('list', { name: 'Maps' }).getByRole('button', { name: 'Original', exact: true }).click()
@@ -48,7 +48,7 @@ test('compare a map with its copy: changed and added ideas are outlined, and bot
 
 test('history needs Git sync: the browser build says so instead of failing', async ({ page }) => {
   await newMap(page, '# One\n- A')
-  await page.keyboard.press('Control+k')
+  await page.keyboard.press('Control+p')
   await page.getByPlaceholder(/command/i).fill('History of this map')
   await page.keyboard.press('Enter')
   await expect(page.getByRole('dialog', { name: 'Map history' })).toContainText('only in the desktop app')

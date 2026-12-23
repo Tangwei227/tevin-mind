@@ -21,7 +21,7 @@ test('AI assistant: set it up in Settings, expand an idea, undo removes everythi
   await newMap(page, '# Project\n- Launch\n- Secret side branch')
   // no key yet: the command asks for one and sends nothing
   await node(page, 'Launch').click()
-  await page.keyboard.press('Control+k')
+  await page.keyboard.press('Control+p')
   await page.getByPlaceholder(/command/i).fill('AI: Expand')
   await page.keyboard.press('Enter')
   await expect(page.getByText(/Add your API key first/)).toBeVisible()
@@ -36,7 +36,7 @@ test('AI assistant: set it up in Settings, expand an idea, undo removes everythi
   await page.keyboard.press('Escape')
 
   await node(page, 'Launch').click()
-  await page.keyboard.press('Control+k')
+  await page.keyboard.press('Control+p')
   await page.getByPlaceholder(/command/i).fill('AI: Expand')
   await page.keyboard.press('Enter')
   for (const t of ['Budget', 'Timeline', 'Team', 'Risks']) await expect(node(page, t)).toBeVisible()
@@ -60,14 +60,14 @@ test('AI assistant: an error from the service is shown and the map is not change
   })
   await newMap(page, '# Project\n- Launch')
   await node(page, 'Launch').click()
-  await page.keyboard.press('Control+k')
+  await page.keyboard.press('Control+p')
   await page.getByPlaceholder(/command/i).fill('AI: Expand')
   await page.keyboard.press('Enter')
   await page.getByLabel('API key').fill('bad-key')
   await page.getByRole('button', { name: 'Save key' }).click()
   await page.keyboard.press('Escape')
   await node(page, 'Launch').click()
-  await page.keyboard.press('Control+k')
+  await page.keyboard.press('Control+p')
   await page.getByPlaceholder(/command/i).fill('AI: Expand')
   await page.keyboard.press('Enter')
   await expect(page.getByText(/answered 401/)).toBeVisible()
@@ -113,7 +113,7 @@ test('AI: "Generate with AI" on the dashboard makes a new map from a topic and o
 
 test('typing fields switch off the text suggestions of the system', async ({ page }) => {
   await newMap(page, '# Root\n- A')
-  await page.keyboard.press('Control+k')
+  await page.keyboard.press('Control+p')
   const palette = page.getByPlaceholder(/command/i)
   await expect(palette).toBeFocused()
   for (const [name, value] of [['autocomplete', 'off'], ['autocorrect', 'off'], ['writingsuggestions', 'false']]) await expect(palette).toHaveAttribute(name, value)
@@ -132,7 +132,7 @@ test('AI shows what it is doing: a chip in the header for the open map, a status
   // a command on the open map: the chip is there while the model works, with the step and the seconds
   await newMap(page, '# Project\n- Launch')
   await node(page, 'Launch').click()
-  await page.keyboard.press('Control+k')
+  await page.keyboard.press('Control+p')
   await page.getByPlaceholder(/command/i).fill('AI: Expand')
   await page.keyboard.press('Enter')
   const chip = page.getByRole('banner').getByRole('status').filter({ hasText: 'AI:' })

@@ -39,7 +39,7 @@ function indentWidth(s: string): number {
  * Parse Markdown-ish outlines: `#` headings, `-`/`*`/`1.` bullets, plain indented lines,
  * `> notes` and `- [ ] checklist` items. Returns a forest.
  */
-export function parseOutline(text: string): OutNode[] {
+export function parseOutline(text: string, options: { tasksAsNodes?: boolean } = {}): OutNode[] {
   const forest: OutNode = { text: '', children: [] }
   const stack: Frame[] = [{ key: -Infinity, node: forest }]
   let last: OutNode | null = null
@@ -69,7 +69,7 @@ export function parseOutline(text: string): OutNode[] {
     const parent = stack[stack.length - 1].node
 
     const chk = CHECK.exec(body)
-    if (chk && parent !== forest) {
+    if (chk && parent !== forest && !options.tasksAsNodes) {
       ;(parent.checklist ??= []).push({ text: chk[2].trim(), done: chk[1].toLowerCase() === 'x' })
       continue
     }

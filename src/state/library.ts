@@ -1,7 +1,9 @@
 import { create } from 'zustand'
 import { buildOutlineDoc, type OutNode } from '../core/outline'
-import { docFromTemplate, TEMPLATES } from '../core/templates'
-import { createDoc, plainTitle } from '../core/tree'
+import { docFromTemplate } from '../core/templates'
+import { builtinTemplates } from '../core/templates.zh'
+import { getLanguage, t } from '../i18n'
+import { plainTitle } from '../core/tree'
 import { uid } from '../core/ids'
 import type { MapDoc, MapMeta } from '../core/types'
 import { docFromFile } from '../io/importers'
@@ -41,7 +43,7 @@ export async function refreshLibrary() {
     void rebuildDerived(items)
     void refreshDigests(items)
   } catch (e) {
-    toast(`Could not read your maps: ${e instanceof Error ? e.message : e}`, 'error')
+    toast(t('Could not read your maps: ', '无法读取导图：') + (e instanceof Error ? e.message : e), 'error')
   } finally {
     set({ loading: false })
   }
@@ -78,9 +80,8 @@ async function persistNew(doc: MapDoc): Promise<MapDoc> {
 }
 
 export async function createMap(templateId = 'blank'): Promise<string> {
-  const t = TEMPLATES.find((x) => x.id === templateId) ?? TEMPLATES[0]
-  const doc = t.id === 'blank' ? createDoc('Central idea') : docFromTemplate(t)
-  if (t.id === 'blank') doc.themeId = t.themeId
+  const templates = builtinTemplates(getLanguage())
+  const doc = docFromTemplate(templates.find((x) => x.id === templateId) ?? templates[0])
   await persistNew(doc)
   void refreshLibrary()
   return doc.meta.id
@@ -105,7 +106,7 @@ export async function createFromOutline(outline: { text: string; notes?: string;
     return node
   }
   const root = clean(outline, 0)
-  if (!root || !root.text) throw new Error('A new map needs a central idea with text')
+  if (!root || !root.text) throw new Error(t('A new map needs a central idea with text', '新导图需要一个包含文字的中心主题'))
   const { doc } = buildOutlineDoc([root])
   await persistNew(doc)
   void refreshLibrary()
@@ -120,7 +121,7 @@ export async function importFile(file: File): Promise<string | null> {
     void refreshLibrary()
     return doc.meta.id
   } catch (e) {
-    toast(`Could not import ${file.name}: ${e instanceof Error ? e.message : e}`, 'error')
+    toast(t(`Could not import ${file.name}: `, `无法导入 ${file.name}：`) + (e instanceof Error ? e.message : e), 'error')
     return null
   }
 }
@@ -148,15 +149,15 @@ export async function duplicateMap(id: string) {
   const doc = await store.load(id)
   if (!doc) return
   doc.meta = { ...doc.meta, id: uid(12), createdAt: Date.now(), updatedAt: Date.now(), starred: false, trashedAt: null }
-  doc.nodes[doc.root].text = `${plainTitle(doc)} copy`
+  doc.nodes[doc.root].text = plainTitle(doc) + t(' copy', ' 副本')
   await persistNew(doc)
   void refreshLibrary()
-  toast('Map duplicated', 'success')
+  toast(t('Map duplicated', '已复制导图'), 'success')
 }
 
 export async function trashMap(id: string) {
   await mutate(id, (d) => void (d.meta.trashedAt = Date.now()))
-  toast('Moved to trash', 'info', { label: 'Undo', run: () => void restoreMap(id) })
+  toast(t('Moved to trash', '已移到回收站'), 'info', { label: t('Undo', '撤销'), run: () => void restoreMap(id) })
 }
 export const restoreMap = (id: string) => mutate(id, (d) => void (d.meta.trashedAt = null))
 

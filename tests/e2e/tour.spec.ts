@@ -22,12 +22,12 @@ test('the first map shows a tour that follows what the user does', async ({ page
   await expect(tour).toContainText('Then press Enter for the next idea')
   await page.keyboard.type('One')
   await page.keyboard.press('Enter')
-  await expect(tour).toContainText('K to see all commands')
+  await expect(tour).toContainText('P to see all commands')
   await expect(tour).not.toContainText('ai there')
   await page.keyboard.type('Two')
   await page.keyboard.press('Escape')
 
-  await page.keyboard.press(`${mod}+k`)
+  await page.keyboard.press(`${mod}+p`)
   await expect(page.getByRole('dialog', { name: 'Command palette' })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(tour).toContainText('That is all you need')
@@ -54,7 +54,7 @@ test('the tour can be skipped and started again from the palette', async ({ page
   await expect(page.locator('[data-node-id]').first()).toBeVisible()
   await expect(tour).toBeHidden()
 
-  await page.keyboard.press(`${mod}+k`)
+  await page.keyboard.press(`${mod}+p`)
   await page.keyboard.type('tour')
   await page.keyboard.press('Enter')
   await expect(tour).toContainText('Press Tab')
@@ -77,7 +77,7 @@ test('a phone gets the tour with buttons, not keys', async ({ page }) => {
 for (const q of ['?', 'help', 'shortcut']) {
   test(`the palette finds the shortcut list with "${q}"`, async ({ page }) => {
     await blankMap(page)
-    await page.keyboard.press(`${mod}+k`)
+    await page.keyboard.press(`${mod}+p`)
     const palette = page.getByRole('dialog', { name: 'Command palette' })
     await page.keyboard.type(q)
     await expect(palette.getByRole('button').first()).toContainText('Keyboard shortcuts')

@@ -1,15 +1,17 @@
+import { useT } from '../i18n'
 import { useEffect, useRef } from 'react'
 import type { LayoutResult } from '../core/layout'
 import type { MapDoc } from '../core/types'
 import { makeVisualContext } from '../core/visual'
 import { useDoc } from '../state/doc'
 import { useUi } from '../state/ui'
-import { setView, useView } from '../state/view'
+import { setView, useView, visibleCenterX } from '../state/view'
 
 const W = 184
 const H = 124
 
 export function Minimap({ doc, layout }: { doc: MapDoc; layout: LayoutResult }) {
+  const tr = useT()
   const ref = useRef<HTMLCanvasElement>(null)
   const view = useView()
   const dark = useUi((s) => s.dark)
@@ -27,7 +29,7 @@ export function Minimap({ doc, layout }: { doc: MapDoc; layout: LayoutResult }) 
     ctx.clearRect(0, 0, W, H)
 
     // world rect = map bounds ∪ current viewport, so the viewport box never leaves the minimap
-    const vw = { x: -view.x / view.k, y: -view.y / view.k, w: view.w / view.k, h: view.h / view.k }
+    const vw = { x: (view.insetLeft - view.x) / view.k, y: -view.y / view.k, w: (view.w - view.insetLeft - view.insetRight) / view.k, h: view.h / view.k }
     const b = layout.bounds
     const x0 = Math.min(b.x, vw.x)
     const y0 = Math.min(b.y, vw.y)
@@ -77,13 +79,13 @@ export function Minimap({ doc, layout }: { doc: MapDoc; layout: LayoutResult }) 
     const wx = (e.clientX - r.left - ox) / s + bx
     const wy = (e.clientY - r.top - oy) / s + by
     const v = useView.getState()
-    setView({ x: v.w / 2 - wx * v.k, y: v.h / 2 - wy * v.k })
+    setView({ x: visibleCenterX() - wx * v.k, y: v.h / 2 - wy * v.k })
   }
 
   return (
     <canvas
       ref={ref}
-      aria-label="Minimap"
+      aria-label={tr('Minimap', '缩略图')}
       className="glass absolute bottom-3 left-3 z-10 hidden cursor-pointer rounded-xl sm:block"
       style={{ width: W, height: H, touchAction: 'none' }}
       onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); panTo(e) }}

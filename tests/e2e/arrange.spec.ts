@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test'
 import { newMap, node, shoot } from './helpers'
 
 async function palette(page: import('@playwright/test').Page, text: string) {
-  await page.keyboard.press('Control+k')
+  await page.keyboard.press('Control+p')
   await page.getByPlaceholder(/command/i).fill(text)
   await page.keyboard.press('Enter')
 }

@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { isTauri } from './env'
 
 export interface SaveOptions {
@@ -77,7 +78,7 @@ export async function readImage(file: Blob, max = 1024): Promise<{ src: string; 
     const img = await new Promise<HTMLImageElement>((res, rej) => {
       const i = new Image()
       i.onload = () => res(i)
-      i.onerror = () => rej(new Error('Could not read this image'))
+      i.onerror = () => rej(new Error(t('Could not read this image', '无法读取这张图片')))
       i.src = url
     })
     const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight))

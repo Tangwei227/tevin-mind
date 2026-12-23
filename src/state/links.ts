@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { linkStatus } from '../core/links'
 import type { MapMeta } from '../core/types'
 import { useLibrary } from './library'
@@ -12,7 +13,7 @@ export function openMap(mapId: string, nodeId?: string) {
 /** Follow a node's map link, with a plain message when the target is gone or in the trash. */
 export function followMapLink(link: { mapId: string; nodeId?: string }, metas: MapMeta[] = useLibrary.getState().items) {
   const status = metas.length ? linkStatus(link, metas) : 'ok'
-  if (status === 'missing') return toast('That map is not in your library any more', 'error')
-  if (status === 'trashed') return toast('That map is in the trash. Restore it to open the link', 'error')
+  if (status === 'missing') return toast(t('That map is not in your library any more', '资料库中已找不到这张导图'), 'error')
+  if (status === 'trashed') return toast(t('That map is in the trash. Restore it to open the link', '这张导图已移到回收站，请先恢复导图再打开链接。'), 'error')
   openMap(link.mapId, link.nodeId)
 }

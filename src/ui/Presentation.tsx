@@ -4,9 +4,11 @@ import { boundsOf } from '../core/layout'
 import { goToStep, nextStep, prevStep, stopPresentation, usePresent } from '../state/present'
 import { useDoc } from '../state/doc'
 import { animateTo, fitTarget } from '../state/view'
+import { useT } from '../i18n'
 
 /** Full-screen walk-through controls. The canvas hides what is not revealed yet (see Canvas). */
 export function Presentation() {
+  const tr = useT()
   const active = usePresent((s) => s.active)
   const step = usePresent((s) => s.step)
   const steps = usePresent((s) => s.steps)
@@ -68,16 +70,16 @@ export function Presentation() {
   if (!active) return null
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-5 z-40 flex justify-center px-3" style={{ opacity: idle ? 0 : 1, transition: 'opacity 0.3s' }} data-testid="presentation-controls">
-      <div className="glass pointer-events-auto flex items-center gap-1 rounded-2xl p-1.5" role="toolbar" aria-label="Presentation">
-        <button className="btn icon" aria-label="Previous step" disabled={step === 0} onClick={prevStep}><ChevronLeft size={17} /></button>
+      <div className="glass pointer-events-auto flex items-center gap-1 rounded-2xl p-1.5" role="toolbar" aria-label={tr('Presentation', '演示')}>
+        <button className="btn icon" aria-label={tr('Previous step', '上一步')} disabled={step === 0} onClick={prevStep}><ChevronLeft size={17} /></button>
         <span className="min-w-[84px] px-2 text-center text-[13px] tabular-nums" aria-live="polite">
           {step + 1} / {steps.length}
         </span>
-        <button className="btn icon" aria-label="Next step" disabled={step >= steps.length - 1} onClick={nextStep}><ChevronRight size={17} /></button>
+        <button className="btn icon" aria-label={tr('Next step', '下一步')} disabled={step >= steps.length - 1} onClick={nextStep}><ChevronRight size={17} /></button>
         <span className="mx-1 h-5 w-px bg-line" />
-        <span className="px-1 text-[12px] text-muted">{mode === 'node' ? 'By idea' : 'By branch'}</span>
-        <button className="btn icon" aria-label="Full screen (F)" title="Full screen (F)" onClick={() => void toggleFullscreen()}><Maximize2 size={15} /></button>
-        <button className="btn icon" aria-label="End presentation" title="End (Esc)" onClick={stopPresentation}><X size={16} /></button>
+        <span className="px-1 text-[12px] text-muted">{mode === 'node' ? tr('By idea', '逐个节点') : tr('By branch', '逐个分支')}</span>
+        <button className="btn icon" aria-label={tr('Full screen (F)', '全屏 (F)')} title={tr('Full screen (F)', '全屏 (F)')} onClick={() => void toggleFullscreen()}><Maximize2 size={15} /></button>
+        <button className="btn icon" aria-label={tr('End presentation', '结束演示')} title={tr('End (Esc)', '结束演示 (Esc)')} onClick={stopPresentation}><X size={16} /></button>
       </div>
     </div>
   )

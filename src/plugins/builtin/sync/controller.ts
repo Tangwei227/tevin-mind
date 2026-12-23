@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import { connectRemote, syncOnce, type GitOut, type SyncDeps, type SyncResult } from '../../../sync/engine'
 import type { PluginContext } from '../../types'
 import { DEFAULTS, useSync, type SyncSettings } from './state'
@@ -28,8 +29,8 @@ export class SyncController {
     useSync.setState({ settings, gitMissing: !gitOk, vaultPath, loaded: true, phase: settings.enabled && settings.remoteUrl && gitOk ? 'idle' : 'off' })
     this.ctx.events.on('doc:saved', () => this.onSaved())
     this.ctx.events.on('app:before-quit', () => this.onQuit())
-    this.ctx.commands.register({ id: 'sync-now', title: 'Sync now', run: () => void this.sync('manual') })
-    this.ctx.commands.register({ id: 'settings', title: 'Git sync settings…', run: () => this.ctx.ui.openSettings() })
+    this.ctx.commands.register({ id: 'sync-now', get title() { return t('Sync now', '立即同步') }, run: () => void this.sync('manual') })
+    this.ctx.commands.register({ id: 'settings', get title() { return t('Git sync settings…', 'Git 同步设置…') }, run: () => this.ctx.ui.openSettings() })
     if (this.active()) {
       this.reschedule()
       setTimeout(() => void this.sync('startup'), STARTUP_DELAY_MS)
@@ -77,8 +78,8 @@ export class SyncController {
   async connect(url: string, branch: string): Promise<SyncResult | null> {
     const clean = url.trim()
     const br = branch.trim() || 'main'
-    if (!isValidRemote(clean)) throw new Error('Enter a Git address like git@github.com:you/vault.git or https://github.com/you/vault.git')
-    if (!/^[\w./-]+$/.test(br) || br.startsWith('-')) throw new Error('The branch name has characters Git does not allow.')
+    if (!isValidRemote(clean)) throw new Error(t('Enter a Git address like git@github.com:you/vault.git or https://github.com/you/vault.git', '请输入 Git 地址，例如 git@github.com:you/vault.git 或 https://github.com/you/vault.git'))
+    if (!/^[\w./-]+$/.test(br) || br.startsWith('-')) throw new Error(t('The branch name has characters Git does not allow.', '分支名中含有 Git 不支持的字符。'))
     // A vault uses one sync provider: cloud sync goes off (its account stays signed in).
     await (await import('../cloud/controller')).disableCloudSync()
     await this.invoke('git_ensure_repo', { branch: br })
@@ -134,7 +135,7 @@ export class SyncController {
     } catch (e) {
       res = { ok: false, error: e instanceof Error ? e.message : String(e), committed: false, pulled: false, pushed: false, merged: 0, conflicts: 0, rescued: 0, copies: 0, changedMapIds: [] }
     }
-    useSync.setState({ phase: res.ok ? 'idle' : 'error', error: res.ok ? null : (res.error ?? 'Sync failed'), lastResult: res, lastSyncAt: res.ok ? Date.now() : useSync.getState().lastSyncAt })
+    useSync.setState({ phase: res.ok ? 'idle' : 'error', error: res.ok ? null : (res.error ?? t('Sync failed', '同步失败')), lastResult: res, lastSyncAt: res.ok ? Date.now() : useSync.getState().lastSyncAt })
     await this.afterSync(res, reason)
     return res
   }
@@ -142,7 +143,7 @@ export class SyncController {
   private async afterSync(res: SyncResult, reason: string) {
     const manual = reason === 'manual'
     if (!res.ok) {
-      if (manual) this.ctx.ui.toast(res.error ?? 'Sync failed', 'error')
+      if (manual) this.ctx.ui.toast(res.error ?? t('Sync failed', '同步失败'), 'error')
       return
     }
     if (res.changedMapIds.length) {
@@ -151,11 +152,11 @@ export class SyncController {
       if (open && res.changedMapIds.includes(open)) await this.ctx.docs.reloadOpen()
     }
     const n = res.changedMapIds.length
-    if (res.conflicts > 0) this.ctx.ui.toast(`Merged changes from another device. ${res.conflicts} edit${res.conflicts > 1 ? 's' : ''} overlapped; the newer one was kept.`, 'info')
-    if (res.copies > 0) this.ctx.ui.toast(`${res.copies} map${res.copies > 1 ? 's' : ''} could not be merged and were saved as “conflict copy”.`, 'info')
-    if (res.rescued > 0) this.ctx.ui.toast(`${res.rescued} idea${res.rescued > 1 ? 's' : ''} moved to the central idea after a conflicting move.`, 'info')
-    if (manual) this.ctx.ui.toast(n ? `Synced. ${n} map${n > 1 ? 's' : ''} updated from the repository.` : res.pushed || res.committed ? 'Synced. Your changes are in the repository.' : 'Already up to date.', 'success')
-    else if (n) this.ctx.ui.toast(`Synced. ${n} map${n > 1 ? 's' : ''} updated from another device.`, 'success')
+    if (res.conflicts > 0) this.ctx.ui.toast(t(`Merged changes from another device. ${res.conflicts} edit${res.conflicts > 1 ? 's' : ''} overlapped; the newer one was kept.`, `已合并其他设备的更改。${res.conflicts} 处编辑冲突已保留较新的版本。`), 'info')
+    if (res.copies > 0) this.ctx.ui.toast(t(`${res.copies} map${res.copies > 1 ? 's' : ''} could not be merged and were saved as “conflict copy”.`, `${res.copies} 张导图无法合并，已保存为冲突副本。`), 'info')
+    if (res.rescued > 0) this.ctx.ui.toast(t(`${res.rescued} idea${res.rescued > 1 ? 's' : ''} moved to the central idea after a conflicting move.`, `由于移动冲突，${res.rescued} 个节点已移至中心节点下。`), 'info')
+    if (manual) this.ctx.ui.toast(n ? t(`Synced. ${n} map${n > 1 ? 's' : ''} updated from the repository.`, `已从仓库同步 ${n} 张导图。`) : res.pushed || res.committed ? t('Synced. Your changes are in the repository.', '更改已同步到仓库。') : t('Already up to date.', '已是最新版本。'), 'success')
+    else if (n) this.ctx.ui.toast(t(`Synced. ${n} map${n > 1 ? 's' : ''} updated from another device.`, `已从其他设备同步 ${n} 张导图。`), 'success')
   }
 }
 

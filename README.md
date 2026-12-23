@@ -56,7 +56,7 @@ Use Mindroot without an install at **[mindroot.app/app](https://mindroot.app/app
 
 ### Think on an infinite canvas
 
-Six layouts (mind map, right tree, left tree, org chart down and up, radial), three line styles, six colour themes, light and dark. Each idea can have a colour, shape, icon, tags, a due date, a checklist, attached files and a link to another map. Cross-links, groups, summary brackets, floating ideas and sticky notes add structure.
+Six layouts (mind map, right tree, left tree, org chart down and up, radial), three line styles, seven colour themes, light and dark. Each idea can have a colour, shape, icon, tags, a due date, a checklist, attached files and a link to another map. Cross-links, groups, summary brackets, floating ideas and sticky notes add structure.
 
 ### Notes in Markdown, with code and LaTeX
 
@@ -64,7 +64,7 @@ Six layouts (mind map, right tree, left tree, org chart down and up, radial), th
 
 ### Outline, focus and presentation
 
-Edit the map as a list beside the canvas (`⌘⇧O`). Work on one branch alone in focus mode (`⌘.`). Present one idea or one branch at a time (`F5` / `⇧F5`).
+Edit the map as a list beside the canvas (`⌘B`). Work on one branch alone in focus mode (`⌘.`). Present one idea or one branch at a time (`F5` / `⇧F5`).
 
 ![The outline beside the map](docs/screenshots/outline-dark.png)
 
@@ -96,6 +96,8 @@ Persian, Arabic and Hebrew maps mirror the whole layout.
 | **Git sync** | Keep maps in a private Git repository and in step across computers, with idea-by-idea merging. Restore an old version of a map, or one idea from it. [docs/sync.md](docs/sync.md) |
 | **Live collaboration** | Edit one map together in real time through a small relay server that you run. Presence, and undo that only undoes your own edits. [docs/collab.md](docs/collab.md) |
 | **AI assistant** | Make a whole map from a topic or a pasted text. Expand an idea, find gaps, summarize, rewrite. Use your own key with any OpenAI-compatible or Anthropic-compatible service. [docs/ai.md](docs/ai.md) |
+| **Codex and other MCP agents** | In the desktop app, go to Settings → Agents & connections and choose Configure for Codex, Claude Code or Cursor. The installed app runs its own MCP server. Map access requires approval. [Setup and tool reference](docs/mcp.md) |
+| **Local Web sync** | Enable Web sync in the desktop app and choose Open Web app. Approve the first merge, then edit offline and reconnect automatically. |
 | **Plugins** | Add commands, header chips, settings panels and event listeners. Install from the plugin gallery. [docs/plugins.md](docs/plugins.md) |
 | **Compare** | See the difference between two maps or two versions. |
 | **Quick capture** | A system-wide shortcut (default `Alt+Shift+Space`) puts a thought into your Inbox map. |
@@ -112,23 +114,28 @@ The full feature guide is in [docs/features.md](docs/features.md).
 | Action | Key |
 |---|---|
 | Add child / sibling / sibling above | `Tab` / `Enter` / `Shift Enter` |
-| Edit text | `F2` or double-click |
+| Edit at the end / select text for editing | `Space` / double-click |
+| Add or edit a web link | `⌘K` |
 | While typing: new sibling / new child / newline / finish | `Enter` / `Tab` / `Shift Enter` / `Esc` |
 | Delete / duplicate | `Del` / `⌘D` |
-| Collapse or expand | `Space` |
+| Collapse or expand on the map or in the outline | `⌘Enter` |
 | Focus on a branch / leave focus | `⌘.` / `Esc` |
-| Outline panel | `⌘⇧O` |
+| Outline panel | `⌘B` |
 | Present (by idea / by branch) | `F5` / `⇧F5` |
 | New floating idea / sticky note | double-click / `⇧`+double-click on empty canvas |
 | Move selection | arrow keys (`Shift` extends) |
 | Reorder / indent / outdent | `⌥↑↓` / `⌥→` / `⌥←` |
 | Undo / redo | `⌘Z` / `⌘⇧Z` |
+| Select a continuous range in visible outline order | `Shift` + click |
+| Add or remove one idea while keeping the others | `⌘` + click (`Ctrl` on Windows and Linux) |
+| Select a region | Choose the arrow tool and drag on empty canvas |
+| Copy map as PNG | `⌘⇧C` |
 | Select all | `⌘A` |
 | Copy / cut / paste | `⌘C` `⌘X` `⌘V` |
 | Fit / 100% / zoom | `⌘0` / `⌘1` / `⌘+` `⌘-` |
-| Palette / find / export / panel | `⌘K` / `⌘F` / `⌘E` / `⌘I` |
+| Palette / find / export / panel | `⌘P` / `⌘F` / `⌘E` / `⌘⌥B` |
 
-(`Ctrl` on Windows and Linux. Press `?` in the app for the full sheet, or press `⌘K` and type `help`. The first map you open shows a short tour of the basics.)
+(`Ctrl` on Windows and Linux. Press `?` in the app for the full sheet, or press `⌘P` and type `help`. The first map you open shows a short tour of the basics.)
 
 ## Build from source
 
@@ -170,6 +177,10 @@ src/plugins  plugin API, host, loader for installed plugins; builtin/ has Git sy
 src/ui       React components
 src-tauri    Rust: atomic file storage, Git runner, network and secrets commands, plugin install
 server/relay The small relay server for live collaboration (Node, Docker)
+src-tauri/src/hub   Embedded MCP and paired local Web service
+src/sync/desktop    Shared library, offline merge and recovery snapshots
+server/mcp          Optional standalone MCP server for development
+src/agent    Shared tool schemas and operations on the live document
 ```
 
 Design notes:

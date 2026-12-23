@@ -59,7 +59,7 @@ test('the map is a tree: items have levels, expansion and selection, and the sel
   await page.keyboard.press('ArrowRight')
   await expect(page.getByTestId('a11y-live')).toContainText('Child')
   await page.keyboard.press('ArrowLeft')
-  await page.keyboard.press('Space')
+  await page.keyboard.press('Control+Enter')
   await expect(tree.getByRole('treeitem', { name: /^Alpha/ })).toHaveAttribute('aria-expanded', 'false')
   await expect(page.getByTestId('a11y-live')).toContainText(/collapsed/i)
 })

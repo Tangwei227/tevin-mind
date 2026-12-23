@@ -13,11 +13,13 @@
     "windows": [
       {
         "title": "Mindroot",
+        "backgroundThrottling": "disabled",
         "width": 1360,
         "height": 860,
         "minWidth": 720,
         "minHeight": 520,
         "titleBarStyle": "Overlay",
+        "trafficLightPosition": { "x": 14, "y": 17 },
         "hiddenTitle": true,
         "dragDropEnabled": false
       },

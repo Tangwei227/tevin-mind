@@ -45,6 +45,14 @@ export const THEMES: MapTheme[] = [
     dark: ['#a78bfa', '#e879f9', '#f472b6', '#818cf8', '#c084fc', '#f9a8d4', '#c4b5fd', '#a1a1aa'],
   },
   {
+    id: 'minimal',
+    name: 'Minimal',
+    root: { light: ['#1e293b', '#1e293b'], dark: ['#e2e8f0', '#e2e8f0'] },
+    // Keep all eight slots so switching themes preserves indexed branch colours.
+    light: Array(8).fill('#475569'),
+    dark: Array(8).fill('#a8b8cd'),
+  },
+  {
     id: 'mono',
     name: 'Mono',
     root: { light: ['#18181b', '#27272a'], dark: ['#e4e4e7', '#fafafa'] },

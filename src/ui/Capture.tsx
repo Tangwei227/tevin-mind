@@ -1,9 +1,11 @@
+import { useT } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
 import { Inbox } from 'lucide-react'
 import { getInboxName } from '../state/capture'
 
 /** The small always-on-top window opened by the global shortcut: type a thought, press Enter. */
 export function Capture() {
+  const tr = useT()
   const [text, setText] = useState('')
   const ref = useRef<HTMLInputElement>(null)
   const inbox = getInboxName()
@@ -43,13 +45,13 @@ export function Capture() {
           ref={ref}
           autoFocus
           dir="auto"
-          aria-label={`Add to ${inbox}`}
-          placeholder={`Add to ${inbox}…  Enter to save, Esc to cancel`}
+          aria-label={tr(`Add to ${inbox}`, `添加到“${inbox}”`)}
+          placeholder={tr(`Add to ${inbox}…  Enter to save, Esc to cancel`, `添加到“${inbox}”…  回车保存，Esc 取消`)}
           className="min-w-0 flex-1 bg-transparent text-[16px] outline-none"
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
-            if (e.nativeEvent.isComposing) return
+            if (e.nativeEvent.isComposing || e.keyCode === 229) return
             if (e.key === 'Enter') { e.preventDefault(); void send() }
             else if (e.key === 'Escape') { e.preventDefault(); void hide() }
           }}

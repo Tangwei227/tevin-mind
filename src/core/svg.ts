@@ -1,3 +1,4 @@
+import { isTask } from './tasks'
 import { arrowHead, bracketPath, DASH, relationPath, edgePath } from './edges'
 import { resolveColor, withAlpha } from './themes'
 import type { LayoutResult } from './layout'
@@ -147,6 +148,13 @@ export function renderSvg(doc: MapDoc, layout: LayoutResult, opts: SvgOptions): 
     }
     if (n.notes?.trim()) badge('¶')
     if (n.link) badge(opts.pdfSafe ? '»' : '↗')
+    if (isTask(n)) {
+      // Draw the task mark as paths so every image and PDF has the same checkbox.
+      out.push(`<g transform="translate(${bxp + 7} ${top + m.lineH / 2})" stroke="${v.text}" stroke-width="1.3" fill="none" opacity="0.8"><circle r="6"/>`)
+      if (n.done) out.push('<path d="M-3 0 L-1 2 L3 -2" stroke-linecap="round" stroke-linejoin="round"/>')
+      out.push('</g>')
+      bxp += 18
+    }
     if (n.checklist?.length) badge(opts.pdfSafe ? '+' : '☑')
     if (n.tags?.length) badge('#')
     if (n.mapLink) badge(opts.pdfSafe ? '›' : '⇢')

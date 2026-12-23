@@ -4,7 +4,7 @@ import { newMap, node, shoot } from './helpers'
 test('link two nodes, label the link by double-click, the label shows and is in the SVG export', async ({ page }) => {
   await newMap(page, '# Root\n- A\n- B\n- C')
   await node(page, 'A').click()
-  await page.keyboard.press('Control+k')
+  await page.keyboard.press('Control+p')
   await page.getByPlaceholder(/command/i).fill('Link to another')
   await page.keyboard.press('Enter')
   await node(page, 'B').click()

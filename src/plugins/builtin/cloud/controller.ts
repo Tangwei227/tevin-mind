@@ -1,3 +1,4 @@
+import { t } from '../../../i18n'
 import { isTauri } from '../../../io/env'
 import { cloudSyncOnce, type CloudDeps, type CloudSyncResult } from '../../../sync/cloud'
 import { CloudApi, CloudError } from '../../../sync/cloudApi'
@@ -54,8 +55,8 @@ export class CloudController {
     useCloud.setState({ settings, loaded: true, phase: 'off', error: null })
     this.ctx.events.on('doc:saved', () => this.onSaved())
     this.ctx.events.on('app:before-quit', () => this.onQuit())
-    this.ctx.commands.register({ id: 'sync-now', title: 'Sync now (cloud)', run: () => void this.sync('manual') })
-    this.ctx.commands.register({ id: 'settings', title: 'Cloud sync settings…', run: () => this.ctx.ui.openSettings('mindroot.cloud') })
+    this.ctx.commands.register({ id: 'sync-now', get title() { return t('Sync now (cloud)', '立即同步到云端') }, run: () => void this.sync('manual') })
+    this.ctx.commands.register({ id: 'settings', get title() { return t('Cloud sync settings…', '云同步设置…') }, run: () => this.ctx.ui.openSettings('mindroot.cloud') })
     this.unsubscribe = useCloud.subscribe((s, prev) => {
       if (s.pendingToken && !prev.pendingToken) void this.usePending()
     })
@@ -183,7 +184,7 @@ export class CloudController {
         const user = await (await this.api()).me()
         if (user.plan === before) return
         useCloud.setState({ user })
-        this.ctx.ui.toast(`Your plan is now ${user.plan}. Thank you!`, 'success')
+        this.ctx.ui.toast(t(`Your plan is now ${user.plan}. Thank you!`, `你的套餐已更新为 ${user.plan}，感谢支持！`), 'success')
         this.stopWatchingPlan()
       } catch {
         /* try again at the next look */
@@ -200,7 +201,7 @@ export class CloudController {
 
   async requestLink(email: string) {
     const clean = email.trim().toLowerCase()
-    if (!EMAIL.test(clean)) return void useCloud.setState({ authError: 'Enter a valid email address.' })
+    if (!EMAIL.test(clean)) return void useCloud.setState({ authError: t('Enter a valid email address.', '请输入有效的邮箱地址。') })
     useCloud.setState({ busy: true, authError: null })
     try {
       await (await this.api()).requestLink(clean)
@@ -232,7 +233,7 @@ export class CloudController {
       email = (await (await this.api()).peekLink(token)).email
     } catch (e) {
       const expired = e instanceof CloudError && e.code === 'unauthorized'
-      useCloud.setState({ busy: false, authError: expired ? 'This link has expired or was already used. Ask for a new one.' : e instanceof Error ? e.message : String(e) })
+      useCloud.setState({ busy: false, authError: expired ? t('This link has expired or was already used. Ask for a new one.', '链接已过期或已使用，请重新申请。') : e instanceof Error ? e.message : String(e) })
       return
     }
     const { settings, phase, user } = useCloud.getState()
@@ -240,11 +241,11 @@ export class CloudController {
     const switching = !!signedInAs && signedInAs !== email
     useCloud.setState({ busy: false })
     if (!wasRequestedHere(email) || switching) {
-      const warning = 'Your maps on this device will be copied to that account, and its maps will be copied here. Only continue if this is your account and you asked for this link.'
+      const warning = t('Your maps on this device will be copied to that account, and its maps will be copied here. Only continue if this is your account and you asked for this link.', '本设备上的导图将复制到该账号，该账号的导图也会复制到此设备。请确认这是你本人的账号，并且你主动申请了此链接，再继续操作。')
       const ok = await this.ctx.ui.confirm(
         switching
-          ? { title: `Switch to ${email}?`, body: `You are signed in as ${signedInAs}. This link would sign this device in as ${email} instead. ${warning}`, confirmLabel: 'Switch account', danger: true }
-          : { title: `Sign in as ${email}?`, body: `This link signs this device in to the Mindroot account ${email}. ${warning}`, confirmLabel: 'Sign in', danger: true },
+          ? { title: t(`Switch to ${email}?`, `切换至 ${email}？`), body: t(`You are signed in as ${signedInAs}. This link would sign this device in as ${email} instead. ${warning}`, `当前登录的是 ${signedInAs}。此链接将让本设备切换至 ${email}。${warning}`), confirmLabel: t('Switch account', '切换账号'), danger: true }
+          : { title: t(`Sign in as ${email}?`, `使用 ${email} 登录？`), body: t(`This link signs this device in to the Mindroot account ${email}. ${warning}`, `此链接会在本设备上登录 Mindroot 账号 ${email}。${warning}`), confirmLabel: t('Sign in', '登录'), danger: true },
       )
       if (!ok) return
     }
@@ -258,7 +259,7 @@ export class CloudController {
       await this.completeSignIn(res)
     } catch (e) {
       const expired = e instanceof CloudError && e.code === 'unauthorized'
-      useCloud.setState({ authError: expired ? 'This link has expired or was already used. Ask for a new one.' : e instanceof Error ? e.message : String(e) })
+      useCloud.setState({ authError: expired ? t('This link has expired or was already used. Ask for a new one.', '链接已过期或已使用，请重新申请。') : e instanceof Error ? e.message : String(e) })
     } finally {
       useCloud.setState({ busy: false })
     }
@@ -284,7 +285,7 @@ export class CloudController {
 
   /** Sign in with the fingerprint, face or screen lock of this device. The person proves it is their own account, so there is nothing to confirm. */
   async signInWithPasskey() {
-    if (!this.browser.supported) return void useCloud.setState({ authError: 'Passkeys are not available in this app. Use the email link.' })
+    if (!this.browser.supported) return void useCloud.setState({ authError: t('Passkeys are not available in this app. Use the email link.', '此应用不支持通行密钥，请使用邮件链接。') })
     useCloud.setState({ busy: true, authError: null })
     try {
       const api = await this.api()
@@ -294,7 +295,7 @@ export class CloudController {
     } catch (e) {
       if (wasCancelled(e)) return
       const refused = e instanceof CloudError && e.code === 'unauthorized'
-      useCloud.setState({ authError: refused ? 'This passkey was not accepted. Use the email link instead.' : e instanceof Error ? e.message : String(e) })
+      useCloud.setState({ authError: refused ? t('This passkey was not accepted. Use the email link instead.', '通行密钥验证失败，请改用邮件链接。') : e instanceof Error ? e.message : String(e) })
     } finally {
       useCloud.setState({ busy: false })
     }
@@ -316,7 +317,7 @@ export class CloudController {
       const credential = await this.browser.create(await api.passkeyRegisterStart())
       await api.passkeyRegisterFinish(credential, name.trim() || 'Passkey')
       await this.refreshPasskeys()
-      this.ctx.ui.toast('Passkey added. Next time you can sign in with it.', 'success')
+      this.ctx.ui.toast(t('Passkey added. Next time you can sign in with it.', '已添加通行密钥，下次可用它登录。'), 'success')
     } catch (e) {
       if (!wasCancelled(e)) this.ctx.ui.toast(e instanceof Error ? e.message : String(e), 'error')
     } finally {
@@ -325,7 +326,7 @@ export class CloudController {
   }
 
   async removePasskey(id: string, name: string) {
-    const ok = await this.ctx.ui.confirm({ title: 'Remove this passkey?', body: `"${name}" will no longer sign in to your account. You can add it again later.`, confirmLabel: 'Remove', danger: true })
+    const ok = await this.ctx.ui.confirm({ title: t('Remove this passkey?', '移除此通行密钥？'), body: t(`"${name}" will no longer sign in to your account. You can add it again later.`, `移除后，将无法再通过“${name}”登录此账号。你可以稍后重新添加。`), confirmLabel: t('Remove', '移除'), danger: true })
     if (!ok) return
     try {
       await (await this.api()).removePasskey(id)
@@ -390,9 +391,9 @@ export class CloudController {
       res = { ok: false, error: e instanceof Error ? e.message : String(e), committed: false, pulled: false, pushed: false, merged: 0, conflicts: 0, rescued: 0, copies: 0, changedMapIds: [] }
     }
     if (res.errorCode === 'unauthorized') {
-      this.signedOut(res.error ?? 'Sign in again to keep syncing.')
+      this.signedOut(res.error ?? t('Sign in again to keep syncing.', '请重新登录以继续同步。'))
     } else {
-      useCloud.setState((s) => ({ phase: res.ok ? 'idle' : 'error', error: res.ok ? null : (res.error ?? 'Sync failed'), errorCode: res.errorCode ?? null, lastSyncAt: res.ok ? Date.now() : s.lastSyncAt }))
+      useCloud.setState((s) => ({ phase: res.ok ? 'idle' : 'error', error: res.ok ? null : (res.error ?? t('Sync failed', '同步失败')), errorCode: res.errorCode ?? null, lastSyncAt: res.ok ? Date.now() : s.lastSyncAt }))
     }
     useCloud.setState({ lastResult: res })
     await this.afterSync(res, reason)
@@ -411,7 +412,7 @@ export class CloudController {
   private async afterSync(res: CloudSyncResult, reason: string) {
     const manual = reason === 'manual'
     if (!res.ok) {
-      if (manual) this.ctx.ui.toast(res.error ?? 'Sync failed', 'error')
+      if (manual) this.ctx.ui.toast(res.error ?? t('Sync failed', '同步失败'), 'error')
       return
     }
     if (res.changedMapIds.length) {
@@ -421,14 +422,14 @@ export class CloudController {
     }
     const failed = res.failed ?? []
     if (failed.length) {
-      const plan = failed.some((f) => f.code === 'quota_exceeded') ? ' Your plan is full: delete maps you do not need, or choose a bigger plan.' : ''
-      this.ctx.ui.toast(`${failed.length} map${failed.length > 1 ? 's' : ''} could not sync. ${failed[0].error}${plan}`, 'error')
+      const plan = failed.some((f) => f.code === 'quota_exceeded') ? t(' Your plan is full: delete maps you do not need, or choose a bigger plan.', ' 你的套餐空间已满，请删除不需要的导图或升级套餐。') : ''
+      this.ctx.ui.toast(t(`${failed.length} map${failed.length > 1 ? 's' : ''} could not sync. ${failed[0].error}${plan}`, `${failed.length} 张导图同步失败。${failed[0].error}${plan}`), 'error')
     }
     const n = res.changedMapIds.length
-    if (res.conflicts > 0) this.ctx.ui.toast(`Merged changes from another device. ${res.conflicts} edit${res.conflicts > 1 ? 's' : ''} overlapped; the newer one was kept.`, 'info')
-    if (res.rescued > 0) this.ctx.ui.toast(`${res.rescued} idea${res.rescued > 1 ? 's' : ''} moved to the central idea after a conflicting move.`, 'info')
-    if (manual) this.ctx.ui.toast(n ? `Synced. ${n} map${n > 1 ? 's' : ''} updated from the cloud.` : res.pushed ? 'Synced. Your changes are in the cloud.' : failed.length ? 'Synced the rest.' : 'Already up to date.', failed.length ? 'info' : 'success')
-    else if (n) this.ctx.ui.toast(`Synced. ${n} map${n > 1 ? 's' : ''} updated from another device.`, 'success')
+    if (res.conflicts > 0) this.ctx.ui.toast(t(`Merged changes from another device. ${res.conflicts} edit${res.conflicts > 1 ? 's' : ''} overlapped; the newer one was kept.`, `已合并其他设备的更改。${res.conflicts} 处编辑冲突已保留较新的版本。`), 'info')
+    if (res.rescued > 0) this.ctx.ui.toast(t(`${res.rescued} idea${res.rescued > 1 ? 's' : ''} moved to the central idea after a conflicting move.`, `由于移动冲突，${res.rescued} 个节点已移至中心节点下。`), 'info')
+    if (manual) this.ctx.ui.toast(n ? t(`Synced. ${n} map${n > 1 ? 's' : ''} updated from the cloud.`, `已从云端同步 ${n} 张导图。`) : res.pushed ? t('Synced. Your changes are in the cloud.', '更改已同步到云端。') : failed.length ? t('Synced the rest.', '其余内容已同步。') : t('Already up to date.', '已是最新版本。'), failed.length ? 'info' : 'success')
+    else if (n) this.ctx.ui.toast(t(`Synced. ${n} map${n > 1 ? 's' : ''} updated from another device.`, `已从其他设备同步 ${n} 张导图。`), 'success')
   }
 }
 

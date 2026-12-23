@@ -3,3 +3,4 @@
 # Without this entry `pnpm install` fails in CI with ERR_PNPM_IGNORED_BUILDS.
 allowBuilds:
   core-js: false
+  esbuild: false

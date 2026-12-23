@@ -2,13 +2,77 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { parseOutline, docFromOutline } from '../src/core/outline'
 import {
   addChild, addSibling, commit, deleteSelection, endEdit, openDoc, primary, redo, select, undo, useDoc, startEdit, dropNodes, toggleCollapse,
+  enterFocus, exitFocus, selectRange, toggleSelect,
 } from '../src/state/doc'
-import { setText } from '../src/core/tree'
+import { addChild as appendChild, addFloat, setText } from '../src/core/tree'
 
 const byText = (t: string) => Object.values(useDoc.getState().doc!.nodes).find((n) => n.text === t)!.id
 const texts = () => Object.values(useDoc.getState().doc!.nodes).map((n) => n.text).sort()
 
 beforeEach(() => openDoc(docFromOutline(parseOutline('# R\n- A\n- B\n  - B1'))))
+
+describe('range selection', () => {
+  const selected = () => useDoc.getState().selection.map(id => useDoc.getState().doc!.nodes[id].text)
+
+  it('reverses, contracts and crosses the anchor, keeping the clicked end primary', () => {
+    select([byText('B')])
+    selectRange(byText('R'))
+    expect(selected()).toEqual(['B', 'A', 'R'])
+    selectRange(byText('A'))
+    expect(selected()).toEqual(['B', 'A'])
+    expect(primary()).toBe(byText('A'))
+    selectRange(byText('B1'))
+    expect(selected()).toEqual(['B', 'B1'])
+    selectRange(byText('B'))
+    expect(selected()).toEqual(['B'])
+    expect(useDoc.getState().past).toHaveLength(0)
+  })
+
+  it('starts from the last individual selection and can start a new range after clearing', () => {
+    select([])
+    selectRange(byText('A'))
+    expect(selected()).toEqual(['A'])
+    selectRange(byText('B'))
+    toggleSelect(byText('B1'))
+    toggleSelect(byText('B'))
+    expect(selected()).toEqual(['A', 'B1'])
+    selectRange(byText('B'))
+    expect(selected()).toEqual(['B1', 'B'])
+    select([])
+    selectRange(byText('R'))
+    expect(selected()).toEqual(['R'])
+  })
+
+  it('includes floating branches, skips folded rows and drops a hidden anchor', () => {
+    commit(d => {
+      const loose = addFloat(d, 20, 20, 'Loose')
+      appendChild(d, loose, 'Child')
+    })
+    select([byText('B1')])
+    selectRange(byText('A'))
+    toggleCollapse([byText('B')])
+    selectRange(byText('Child'))
+    expect(selected()).toEqual(['A', 'B', 'Loose', 'Child'])
+    selectRange(byText('B1'))
+    expect(selected()).toEqual(['A', 'B', 'Loose', 'Child'])
+  })
+
+  it('resets the range when focusing a branch and reopening a map with the same node ids', () => {
+    const doc = useDoc.getState().doc!
+    select([byText('A')])
+    selectRange(byText('B1'))
+    enterFocus(byText('B'))
+    selectRange(byText('B1'))
+    expect(selected()).toEqual(['B', 'B1'])
+    exitFocus()
+    selectRange(byText('R'))
+    expect(selected()).toEqual(['B', 'A', 'R'])
+    enterFocus(byText('B'))
+    openDoc(doc)
+    selectRange(byText('B1'))
+    expect(selected()).toEqual(['R', 'A', 'B', 'B1'])
+  })
+})
 
 describe('doc store', () => {
   it('undo/redo restore structure and selection stays valid', () => {

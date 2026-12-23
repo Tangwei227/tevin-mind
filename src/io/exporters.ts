@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { toHtml } from '../core/export/html'
 import { canExportVectorPdf } from '../core/export/pdfvector'
 import { toOpml } from '../core/export/opml'
@@ -73,7 +74,7 @@ export async function buildPng(doc: MapDoc, o: ExportOptions): Promise<{ blob: B
     const img = await new Promise<HTMLImageElement>((res, rej) => {
       const i = new Image()
       i.onload = () => res(i)
-      i.onerror = () => rej(new Error('Could not render the map to an image'))
+      i.onerror = () => rej(new Error(t('Could not render the map to an image', '无法将导图转换为图片')))
       i.src = url
     })
     const canvas = document.createElement('canvas')
@@ -81,7 +82,7 @@ export async function buildPng(doc: MapDoc, o: ExportOptions): Promise<{ blob: B
     canvas.height = Math.max(1, Math.round(height * scale))
     canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height)
     const blob = await new Promise<Blob>((res, rej) =>
-      canvas.toBlob((b) => (b ? res(b) : rej(new Error('PNG encoding failed'))), 'image/png'),
+      canvas.toBlob((b) => (b ? res(b) : rej(new Error(t('PNG encoding failed', 'PNG 图片编码失败')))), 'image/png'),
     )
     return { blob, width, height }
   } finally {
@@ -149,29 +150,29 @@ export async function exportMap(doc: MapDoc, format: ExportFormat, o: ExportOpti
   if (format.startsWith('plugin:')) {
     const { useRegistry } = await import('../plugins/host') // loaded on use: the host imports the library
     const spec = useRegistry.getState().exporters.find((e) => `plugin:${e.id}` === format)
-    if (!spec) throw new Error('That export format is no longer available')
+    if (!spec) throw new Error(t('That export format is no longer available', '此导出格式已不可用'))
     const data = await spec.build(doc)
     const ext = spec.extension.replace(/^\./, '')
     return saveFile(typeof data === 'string' ? data : new Blob([data as BlobPart], { type: spec.mime }), { defaultName: `${name}.${ext}`, extensions: [ext], label: spec.title })
   }
   switch (format) {
     case 'opml':
-      return saveFile(toOpml(doc), { defaultName: `${name}.opml`, extensions: ['opml'], label: 'OPML outline' })
+      return saveFile(toOpml(doc), { defaultName: `${name}.opml`, extensions: ['opml'], label: t('OPML outline', 'OPML 大纲') })
     case 'html':
-      return saveFile(await buildHtmlPage(doc), { defaultName: `${name}.html`, extensions: ['html'], label: 'Web page' })
+      return saveFile(await buildHtmlPage(doc), { defaultName: `${name}.html`, extensions: ['html'], label: t('Web page', '网页') })
     case 'json':
-      return saveFile(exportJson(doc), { defaultName: `${name}.mindroot.json`, extensions: ['json'], label: 'Mindroot map' })
+      return saveFile(exportJson(doc), { defaultName: `${name}.mindroot.json`, extensions: ['json'], label: t('Mindroot map', 'Mindroot 导图') })
     case 'md':
       return saveFile(toMarkdown(doc), { defaultName: `${name}.md`, extensions: ['md'], label: 'Markdown' })
     case 'svg':
-      return saveFile((await buildSvg(doc, o)).svg, { defaultName: `${name}.svg`, extensions: ['svg'], label: 'SVG image' })
+      return saveFile((await buildSvg(doc, o)).svg, { defaultName: `${name}.svg`, extensions: ['svg'], label: t('SVG image', 'SVG 图片') })
     case 'png':
-      return saveFile((await buildPng(doc, o)).blob, { defaultName: `${name}.png`, extensions: ['png'], label: 'PNG image' })
+      return saveFile((await buildPng(doc, o)).blob, { defaultName: `${name}.png`, extensions: ['png'], label: t('PNG image', 'PNG 图片') })
     case 'pdf':
       // vector when the text fits the PDF font; otherwise the image-based PDF (the dialog tells the user)
-      return saveFile(canExportVectorPdf(doc) ? await buildVectorPdf(doc, o) : await buildPdf(doc, o), { defaultName: `${name}.pdf`, extensions: ['pdf'], label: 'PDF document' })
+      return saveFile(canExportVectorPdf(doc) ? await buildVectorPdf(doc, o) : await buildPdf(doc, o), { defaultName: `${name}.pdf`, extensions: ['pdf'], label: t('PDF document', 'PDF 文档') })
     case 'pdfimage':
-      return saveFile(await buildPdf(doc, o), { defaultName: `${name}.pdf`, extensions: ['pdf'], label: 'PDF document' })
+      return saveFile(await buildPdf(doc, o), { defaultName: `${name}.pdf`, extensions: ['pdf'], label: t('PDF document', 'PDF 文档') })
     default:
       throw new Error(`Unknown export format: ${format}`)
   }

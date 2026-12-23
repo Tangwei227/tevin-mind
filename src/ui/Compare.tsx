@@ -8,6 +8,7 @@ import { useDoc } from '../state/doc'
 import { useLibrary } from '../state/library'
 import { toast, ui, useUi } from '../state/ui'
 import { Modal } from './Overlays'
+import { useT } from '../i18n'
 
 interface View {
   x: number
@@ -19,6 +20,7 @@ type Marks = Record<string, 'added' | 'removed' | 'changed' | 'moved'>
 
 /** Two versions of a map side by side. Panning and zooming either one moves both. */
 export function CompareView() {
+  const tr = useT()
   const compare = useUi((s) => s.compare)
   const dark = useUi((s) => s.dark)
   const [images, setImages] = useState<{ a: { url: string; w: number; h: number }; b: { url: string; w: number; h: number } } | null>(null)
@@ -69,17 +71,17 @@ export function CompareView() {
   const counts = { added: diff.added.length, removed: diff.removed.length, changed: diff.changed.length, moved: diff.moved.length }
 
   return (
-    <Modal onClose={close} label="Compare versions" width={1280} top="4vh">
+    <Modal onClose={close} label={tr('Compare versions', '对比版本')} width={1280} top="4vh">
       <div className="flex items-center gap-3 border-b border-line px-5 py-3">
         <GitCompare size={17} className="text-accent" aria-hidden />
-        <h2 className="min-w-0 flex-1 truncate text-[15px] font-semibold" dir="auto">{compare.labelA} <span className="text-muted">vs</span> {compare.labelB}</h2>
-        <ul className="hidden items-center gap-3 text-[12.5px] sm:flex" aria-label="Differences">
-          <li data-count="added" style={{ color: '#16a34a' }}>{counts.added} added</li>
-          <li data-count="removed" style={{ color: '#dc2626' }}>{counts.removed} removed</li>
-          <li data-count="changed" style={{ color: '#d97706' }}>{counts.changed} changed</li>
-          <li data-count="moved" style={{ color: '#2563eb' }}>{counts.moved} moved</li>
+        <h2 className="min-w-0 flex-1 truncate text-[15px] font-semibold" dir="auto">{compare.labelA} <span className="text-muted">{tr('vs', '对比')}</span> {compare.labelB}</h2>
+        <ul className="hidden items-center gap-3 text-[12.5px] sm:flex" aria-label={tr('Differences', '差异')}>
+          <li data-count="added" style={{ color: '#16a34a' }}>{tr(`${counts.added} added`, `新增 ${counts.added}`)}</li>
+          <li data-count="removed" style={{ color: '#dc2626' }}>{tr(`${counts.removed} removed`, `删除 ${counts.removed}`)}</li>
+          <li data-count="changed" style={{ color: '#d97706' }}>{tr(`${counts.changed} changed`, `修改 ${counts.changed}`)}</li>
+          <li data-count="moved" style={{ color: '#2563eb' }}>{tr(`${counts.moved} moved`, `移动 ${counts.moved}`)}</li>
         </ul>
-        <button className="btn icon" aria-label="Close" onClick={close}><X size={16} /></button>
+        <button className="btn icon" aria-label={tr('Close', '关闭')} onClick={close}><X size={16} /></button>
       </div>
       <div className="grid h-[72vh] grid-rows-2 gap-px bg-[var(--line)] md:grid-cols-2 md:grid-rows-1">
         {(['a', 'b'] as const).map((side, i) => (
@@ -91,6 +93,7 @@ export function CompareView() {
 }
 
 function Pane({ label, image, view, onView, paneRef, side }: { label: string; image: { url: string; w: number; h: number } | null; view: View; onView: (v: View) => void; paneRef?: React.RefObject<HTMLDivElement | null>; side: string }) {
+  const tr = useT()
   const drag = useRef<{ x: number; y: number } | null>(null)
   const own = useRef<HTMLDivElement>(null)
   const ref = paneRef ?? own
@@ -125,7 +128,7 @@ function Pane({ label, image, view, onView, paneRef, side }: { label: string; im
         onPointerUp={() => { drag.current = null }}
       >
         {image ? (
-          <img src={image.url} alt={`Map: ${label}`} draggable={false} className="max-w-none select-none" style={{ width: image.w, height: image.h, transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})`, transformOrigin: '0 0' }} />
+          <img src={image.url} alt={tr(`Map: ${label}`, `导图：${label}`)} draggable={false} className="max-w-none select-none" style={{ width: image.w, height: image.h, transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})`, transformOrigin: '0 0' }} />
         ) : (
           <div className="grid h-full place-items-center"><Loader2 className="animate-spin text-muted" /></div>
         )}
@@ -136,6 +139,7 @@ function Pane({ label, image, view, onView, paneRef, side }: { label: string; im
 
 /** Choose another map to compare the open one with. */
 export function ComparePicker() {
+  const tr = useT()
   const open = useUi((s) => s.comparePicker)
   const items = useLibrary((s) => s.items)
   const here = useDoc((s) => s.doc?.meta.id)
@@ -147,9 +151,9 @@ export function ComparePicker() {
     try {
       const other = await store.load(id)
       const current = useDoc.getState().doc
-      if (!other || !current) throw new Error('That map could not be opened')
+      if (!other || !current) throw new Error(tr('That map could not be opened', '无法打开这张导图'))
       ui.setComparePicker(false)
-      ui.setCompare({ a: other as MapDoc, b: current, labelA: title || 'Untitled map', labelB: `${current.meta.title} (open)` })
+      ui.setCompare({ a: other as MapDoc, b: current, labelA: title || tr('Untitled map', '未命名导图'), labelB: tr(`${current.meta.title} (open)`, `${current.meta.title}（当前导图）`) })
     } catch (e) {
       toast(e instanceof Error ? e.message : String(e), 'error')
     } finally {
@@ -157,17 +161,17 @@ export function ComparePicker() {
     }
   }
   return (
-    <Modal onClose={() => ui.setComparePicker(false)} label="Compare with another map" width={460} top="14vh">
+    <Modal onClose={() => ui.setComparePicker(false)} label={tr('Compare with another map', '与其他导图对比')} width={460} top="14vh">
       <div className="flex items-center justify-between border-b border-line px-5 py-3">
-        <h2 className="text-[15px] font-semibold">Compare with…</h2>
-        <button className="btn icon" aria-label="Close" onClick={() => ui.setComparePicker(false)}><X size={16} /></button>
+        <h2 className="text-[15px] font-semibold">{tr('Compare with…', '选择要对比的导图…')}</h2>
+        <button className="btn icon" aria-label={tr('Close', '关闭')} onClick={() => ui.setComparePicker(false)}><X size={16} /></button>
       </div>
-      <ul className="max-h-[52vh] overflow-y-auto p-2" aria-label="Maps">
-        {maps.length === 0 && <li className="px-3 py-6 text-center text-[13px] text-muted">You have no other maps to compare with.</li>}
+      <ul className="max-h-[52vh] overflow-y-auto p-2" aria-label={tr('Maps', '导图')}>
+        {maps.length === 0 && <li className="px-3 py-6 text-center text-[13px] text-muted">{tr('You have no other maps to compare with.', '没有其他可供对比的导图。')}</li>}
         {maps.map((m) => (
           <li key={m.id}>
             <button className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[13.5px] hover:bg-hover" disabled={busy !== null} onClick={() => void pick(m.id, m.title)}>
-              <span className="min-w-0 flex-1 truncate" dir="auto">{m.title || 'Untitled map'}</span>
+              <span className="min-w-0 flex-1 truncate" dir="auto">{m.title || tr('Untitled map', '未命名导图')}</span>
               {busy === m.id && <Loader2 size={14} className="animate-spin" />}
             </button>
           </li>

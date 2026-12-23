@@ -27,7 +27,7 @@ test('present one idea at a time: reveal with arrows, go back, Escape restores e
 
 test('presenting by branch shows a whole branch per step', async ({ page }) => {
   await newMap(page, '# Root\n- A\n  - A1\n  - A2\n- B')
-  await page.keyboard.press('Control+k')
+  await page.keyboard.press('Control+p')
   await page.getByPlaceholder(/command/i).fill('one branch at a time')
   await page.keyboard.press('Enter')
   await expect(page.getByText('1 / 3')).toBeVisible()

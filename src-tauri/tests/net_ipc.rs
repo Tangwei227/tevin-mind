@@ -1,6 +1,6 @@
 //! `net_request` and the secrets commands, called through Tauri's real IPC layer.
 
-use std::io::{Read, Write};
+use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpListener;
 
 use serde_json::{json, Value};
@@ -33,9 +33,20 @@ fn serve(status: &str, body: Vec<u8>) -> (u16, std::thread::JoinHandle<String>) 
     let status = status.to_string();
     let h = std::thread::spawn(move || {
         let (mut s, _) = l.accept().unwrap();
-        let mut buf = vec![0u8; 8192];
-        let n = s.read(&mut buf).unwrap();
-        let req = String::from_utf8_lossy(&buf[..n]).to_string();
+        // The POST body can arrive in a separate TCP packet on macOS. Closing
+        // with unread bytes can reset the connection before the client reads our reply.
+        let mut reader = BufReader::new(&s);
+        let mut req = String::new();
+        while !req.ends_with("\r\n\r\n") {
+            assert!(reader.read_line(&mut req).unwrap() > 0);
+        }
+        let len = req.lines().filter_map(|line| line.split_once(':'))
+            .find(|(name, _)| name.eq_ignore_ascii_case("Content-Length"))
+            .map(|(_, value)| value.trim().parse::<usize>().unwrap())
+            .unwrap_or(0);
+        let mut payload = vec![0; len];
+        reader.read_exact(&mut payload).unwrap();
+        req.push_str(&String::from_utf8_lossy(&payload));
         let head = format!("HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len());
         let _ = s.write_all(head.as_bytes());
         let _ = s.write_all(&body);

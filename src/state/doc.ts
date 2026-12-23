@@ -18,7 +18,10 @@ interface DocState {
   past: MapDoc[]
   future: MapDoc[]
   selection: string[]
+  /** Fixed start of consecutive Shift-clicks. The primary node follows the moving end. */
+  rangeAnchor: string | null
   editingId: string | null
+  editAtEnd: boolean
   /** Live text while editing, so the node box grows as you type. */
   draft: { id: string; text: string } | null
   /** Node created by the last "add" action and not yet named (cancel removes it). */
@@ -39,7 +42,9 @@ export const useDoc = create<DocState>(() => ({
   past: [],
   future: [],
   selection: [],
+  rangeAnchor: null,
   editingId: null,
+  editAtEnd: false,
   draft: null,
   freshId: null,
   connectFrom: null,
@@ -78,7 +83,7 @@ export function enterFocus(id: string) {
   if (!s.doc || id === s.doc.root || !s.doc.nodes[id]) return
   set({ focusId: id })
   const layout = relayout(s.doc, s.draft)
-  set({ layout, selection: sanitizeSelection(s.doc, layout, [id]) })
+  set({ layout, selection: sanitizeSelection(s.doc, layout, [id]), rangeAnchor: null })
 }
 
 export function exitFocus() {
@@ -88,7 +93,7 @@ export function exitFocus() {
   set({ focusId: null })
   if (s.doc) {
     const layout = relayout(s.doc, s.draft)
-    set({ layout, selection: s.doc.nodes[was] ? [was] : sanitizeSelection(s.doc, layout, s.selection) })
+    set({ layout, selection: s.doc.nodes[was] ? [was] : sanitizeSelection(s.doc, layout, s.selection), rangeAnchor: null })
   }
 }
 
@@ -109,10 +114,11 @@ export function openDoc(doc: MapDoc) {
     focusId: null,
     doc,
     savedDoc: doc,
-    layout: relayout(doc, null),
+    layout: computeLayout(doc),
     past: [],
     future: [],
     selection: [doc.root],
+    rangeAnchor: null,
     editingId: null,
     draft: null,
     freshId: null,
@@ -124,7 +130,7 @@ export function openDoc(doc: MapDoc) {
 }
 
 export function closeDoc() {
-  set({ focusId: null, doc: null, savedDoc: null, layout: null, past: [], future: [], selection: [], editingId: null, draft: null, freshId: null, connectFrom: null })
+  set({ focusId: null, doc: null, savedDoc: null, layout: null, past: [], future: [], selection: [], rangeAnchor: null, editingId: null, draft: null, freshId: null, connectFrom: null })
 }
 
 /**
@@ -221,7 +227,22 @@ export const primary = (s = get()): string | null => s.selection[s.selection.len
 export function select(ids: string[]) {
   const { doc, layout } = get()
   if (!doc || !layout) return
-  set({ selection: ids.length ? sanitizeSelection(doc, layout, ids) : [] })
+  set({ selection: ids.length ? sanitizeSelection(doc, layout, ids) : [], rangeAnchor: null })
+}
+
+/** Both the outline and canvas use the layout's visible, depth-first document order. */
+export function selectRange(id: string) {
+  const s = get()
+  const order = s.layout?.order
+  if (!order) return
+  const end = order.indexOf(id)
+  if (end < 0) return
+  // A collapse or remote edit can remove the previous anchor from the selection.
+  const anchor = s.rangeAnchor && s.selection.includes(s.rangeAnchor) ? s.rangeAnchor : primary(s)
+  const start = anchor ? order.indexOf(anchor) : -1
+  if (start < 0) return select([id])
+  const selection = start <= end ? order.slice(start, end + 1) : order.slice(end, start + 1).reverse()
+  set({ selection, rangeAnchor: anchor })
 }
 
 export function toggleSelect(id: string) {
@@ -242,11 +263,11 @@ export function setDraft(draft: DocState['draft']) {
 
 // ---------- editing ----------
 
-export function startEdit(id?: string | null, fresh = false) {
+export function startEdit(id?: string | null, fresh = false, caret: 'select' | 'end' = 'select') {
   const s = get()
   const target = id ?? primary(s)
   if (!s.doc || !target || !s.doc.nodes[target]) return
-  set({ editingId: target, selection: [target], freshId: fresh ? target : null, draft: { id: target, text: s.doc.nodes[target].text } })
+  set({ editingId: target, editAtEnd: caret === 'end', selection: [target], rangeAnchor: null, freshId: fresh ? target : null, draft: { id: target, text: s.doc.nodes[target].text } })
 }
 
 export function endEdit(text: string | null) {

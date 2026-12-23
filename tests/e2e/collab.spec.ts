@@ -20,7 +20,7 @@ async function configure(page: Page, name: string, secret = SECRET) {
 }
 
 async function runCommand(page: Page, text: string) {
-  await page.keyboard.press('Control+k')
+  await page.keyboard.press('Control+p')
   await page.getByPlaceholder(/command/i).fill(text)
   await page.keyboard.press('Enter')
 }
@@ -95,7 +95,7 @@ test.describe('live collaboration (two browsers and the relay)', () => {
     await b.keyboard.press('Escape')
     await expect(node(a, 'From Ben')).toBeVisible({ timeout: 4000 })
     await b.waitForTimeout(700) // let the undo manager close its step
-    await b.locator('.canvas').first().click({ position: { x: 5, y: 5 } }).catch(() => {})
+    await b.getByTestId('canvas').focus()
     await b.keyboard.press('Control+z')
     await expect(node(b, 'From Ben')).toHaveCount(0)
     await expect(node(a, 'From Ben')).toHaveCount(0, { timeout: 4000 }) // the undo is shared

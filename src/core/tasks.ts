@@ -1,4 +1,4 @@
-import type { MapDoc } from './types'
+import type { MapDoc, MindNode } from './types'
 
 export interface TaskItem {
   nodeId: string
@@ -45,11 +45,15 @@ export function addDays(date: string, n: number): string {
   return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10)
 }
 
+export function isTask(node: MindNode) {
+  return node.done !== undefined || node.due !== undefined
+}
+
 /** Nodes with a due date or a done state. */
 export function collectTasks(doc: MapDoc): TaskItem[] {
   const out: TaskItem[] = []
   for (const n of Object.values(doc.nodes)) {
-    if (n.due === undefined && n.done === undefined) continue
+    if (!isTask(n)) continue
     const total = n.checklist?.length ?? 0
     out.push({
       nodeId: n.id,

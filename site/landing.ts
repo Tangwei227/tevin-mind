@@ -275,7 +275,7 @@ const WIDE: Scene = {
     { key: '↑', select: 'research', wait: 350 }, { key: 'Tab', add: 'interviews' }, { key: 'Enter', add: 'rivals' },
     { key: '↓', select: 'release', wait: 350 }, { key: 'Tab', add: 'beta' }, { key: 'Enter', add: 'day' },
     { key: '←', select: 'marketing', wait: 450 },
-    { key: '⌘ K', palette: 'ai expand', wait: 500 },
+    { key: '⌘ P', palette: 'ai expand', wait: 500 },
     { add: 'news', wait: 140 }, { add: 'post', wait: 140 }, { add: 'partners', wait: 400 },
   ],
 }
@@ -295,7 +295,7 @@ const NARROW: Scene = {
     { add: 'root', wait: 700 },
     { key: 'Tab', add: 'research' }, { key: 'Enter', add: 'design' }, { key: 'Enter', add: 'release' }, { key: 'Enter', add: 'marketing' },
     { key: '←', select: 'root', wait: 400 },
-    { key: '⌘ K', palette: 'ai gaps', wait: 500 },
+    { key: '⌘ P', palette: 'ai gaps', wait: 500 },
     { add: 'pricing', wait: 160 }, { add: 'support', wait: 400 },
   ],
 }

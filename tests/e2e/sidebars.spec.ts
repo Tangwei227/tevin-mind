@@ -1,0 +1,72 @@
+import { expect, test, type Locator } from '@playwright/test'
+import { newMap, node } from './helpers'
+
+const x = (locator: Locator) => locator.evaluate(el => el.getBoundingClientRect().x)
+
+test('both sidebars shift the canvas equally for their widths and rapid toggles do not drift', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await newMap(page)
+  const left = page.getByRole('button', { name: 'Toggle outline' })
+  const right = page.getByRole('button', { name: 'Toggle side panel' })
+  const root = node(page, 'Root')
+  expect(await x(left)).toBeLessThan(await x(page.getByLabel('Map title')))
+  expect(await x(right)).toBeGreaterThan(await x(page.getByRole('button', { name: 'Export' })))
+  // Wait for the initial web-font reflow before measuring the canvas.
+  await page.evaluate(() => document.fonts.ready)
+  await expect(page.locator('.inspector-panel')).toHaveCSS('opacity', '1')
+  const start = await x(root)
+  await right.click()
+  await expect.poll(() => x(root)).toBeCloseTo(start + 174, 0)
+  await left.click()
+  await expect.poll(() => x(root)).toBeCloseTo(start + 174 + 170, 0)
+  await right.click()
+  await expect.poll(() => x(root)).toBeCloseTo(start + 170, 0)
+  await left.click()
+  await expect.poll(() => x(root)).toBeCloseTo(start, 0)
+  await right.dblclick()
+  await page.waitForTimeout(300)
+  expect(await x(root)).toBeCloseTo(start, 0)
+})
+
+test('outline width follows the pointer, persists, clamps to the viewport and resets', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await newMap(page)
+  const toggle = page.getByRole('button', { name: 'Toggle outline' })
+  await toggle.click()
+  const handle = page.getByRole('separator', { name: 'Resize outline' })
+  await expect(page.locator('.outline-panel')).toHaveCSS('opacity', '1')
+  await handle.hover()
+  const rect = (await handle.boundingBox())!
+  await page.mouse.down()
+  await page.mouse.move(rect.x + rect.width / 2 + 100, rect.y + rect.height / 2, { steps: 8 })
+  await page.mouse.up()
+  await expect(handle).toHaveAttribute('aria-valuenow', '420')
+  await page.reload()
+  await toggle.click()
+  await expect(handle).toHaveAttribute('aria-valuenow', '420')
+  await handle.press('ArrowRight')
+  await expect(handle).toHaveAttribute('aria-valuenow', '430')
+  await page.setViewportSize({ width: 950, height: 700 })
+  await expect(handle).toHaveAttribute('aria-valuenow', '282')
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await expect(handle).toHaveAttribute('aria-valuenow', '430')
+  await handle.dblclick()
+  await expect(handle).toHaveAttribute('aria-valuenow', '320')
+})
+
+test('compact windows switch directly between the outline and inspector', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await newMap(page)
+  await page.getByRole('button', { name: 'Toggle outline' }).click()
+  await expect(page.getByRole('complementary', { name: 'Outline' })).toBeVisible()
+  await page.getByRole('button', { name: 'Toggle side panel' }).click()
+  await expect(page.getByRole('complementary', { name: 'Inspector' })).toBeVisible()
+  await expect(page.getByRole('complementary', { name: 'Outline' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Find' }).click()
+  const search = (await page.getByPlaceholder('Find in this map…').boundingBox())!
+  const panel = (await page.getByRole('complementary', { name: 'Inspector' }).boundingBox())!
+  expect(search.y + search.height).toBeLessThan(panel.y)
+  await page.getByRole('button', { name: 'More actions' }).click()
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible()
+})

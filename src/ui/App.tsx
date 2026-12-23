@@ -1,5 +1,7 @@
+import { t } from '../i18n'
 import { useEffect } from 'react'
-import { isTauri } from '../io/env'
+import { isMac, isTauri } from '../io/env'
+import { keepHubRunning } from '../plugins/builtin/agent/desktop'
 import { builtinPlugins } from '../plugins/builtin'
 import { discoverPlugins, importFromBlob, tauriPluginFiles } from '../plugins/external'
 import { emitAndWait, startPlugins } from '../plugins/host'
@@ -42,8 +44,8 @@ async function installCapture() {
   const { listen } = await import('@tauri-apps/api/event')
   await listen<{ text: string }>('capture:add', (e) => {
     appendToInbox(e.payload.text)
-      .then(() => toast('Added to your Inbox', 'success'))
-      .catch((err) => toast(`Could not add to the Inbox: ${err instanceof Error ? err.message : err}`, 'error'))
+      .then(() => toast(t('Added to your Inbox', '已添加到收件箱'), 'success'))
+      .catch((err) => toast(t('Could not add to the Inbox: ', '无法添加到收件箱：') + (err instanceof Error ? err.message : err), 'error'))
   })
   await registerCaptureShortcut(getShortcut())
   installUpdateCheck()
@@ -55,7 +57,7 @@ function installUpdateCheck() {
   setTimeout(() => {
     void updater.check().then(() => {
       const s = useUpdater.getState().state
-      if (s.kind === 'available') toast(`Mindroot ${s.version} is available`, 'info', { label: 'See details', run: () => ui.setSettings(true, 'general') }, 12_000)
+      if (s.kind === 'available') toast(t(`Mindroot ${s.version} is available`, `Mindroot ${s.version} 可供更新`), 'info', { label: t('See details', '查看详情'), run: () => ui.setSettings(true, 'general') }, 12_000)
     })
   }, 8000)
 }
@@ -66,9 +68,19 @@ async function installCloseHandler() {
   const win = getCurrentWindow()
   let closing = false
   await win.onCloseRequested(async (e) => {
+    e.preventDefault()
     if (closing) return
     closing = true
-    e.preventDefault()
+    if (keepHubRunning()) {
+      try {
+        await flushSave()
+        if (isMac) await win.hide()
+        else await win.minimize()
+      } finally {
+        closing = false
+      }
+      return
+    }
     try {
       await flushSave()
       await emitAndWait('app:before-quit', undefined, 10_000)
@@ -107,7 +119,7 @@ export function App() {
     addEventListener('dragover', stop)
     addEventListener('drop', stop)
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === ',') {
+      if (!e.defaultPrevented && !e.isComposing && !useUi.getState().helpOpen && (e.metaKey || e.ctrlKey) && e.key === ',' && !e.altKey && !e.shiftKey) {
         e.preventDefault()
         ui.setSettings(!useUi.getState().settingsOpen, 'general')
       }

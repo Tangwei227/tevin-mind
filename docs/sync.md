@@ -71,7 +71,7 @@ The merge is per idea and per field (`src/sync/merge.ts`):
 
 ## Map history
 
-Every sync is a commit, so each map has a version history. **⌘K → History of this map…** lists the commits that changed the map file, shows what changed since a version, lets you **compare** it side by side, **restore** the whole map (one undo step), or **bring back** a single deleted idea. It reads Git only and never changes the repository. It needs the desktop app with Git sync set up.
+Every sync is a commit, so each map has a version history. **⌘P → History of this map…** lists the commits that changed the map file, shows what changed since a version, lets you **compare** it side by side, **restore** the whole map (one undo step), or **bring back** a single deleted idea. It reads Git only and never changes the repository. It needs the desktop app with Git sync set up.
 
 ## Limits to know
 

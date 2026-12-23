@@ -107,3 +107,20 @@ describe('HTML export', () => {
     expect(new TextEncoder().encode(html).length).toBeLessThan(600_000)
   })
 })
+
+it('exports task status as shapes in the image and PDF versions of the map', () => {
+  const doc = sample()
+  const open = id(doc, 'A')
+  const done = id(doc, 'B')
+  doc.nodes[open].done = false
+  doc.nodes[done].done = true
+  const layout = computeLayout(doc)
+  for (const pdfSafe of [false, true]) {
+    const { svg } = renderSvg(doc, layout, { dark: false, background: true, interactive: true, pdfSafe })
+    const xml = new DOMParser().parseFromString(svg, 'image/svg+xml')
+    expect(xml.querySelector('parsererror')).toBeNull()
+    expect(xml.querySelector(`[data-node="${open}"] circle`)).not.toBeNull()
+    expect(xml.querySelector(`[data-node="${open}"] circle + path`)).toBeNull()
+    expect(xml.querySelector(`[data-node="${done}"] circle + path`)).not.toBeNull()
+  }
+})

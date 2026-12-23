@@ -189,7 +189,7 @@ h1 em {
 }
 .demo .palette.on { opacity: 1; transform: none; }
 .demo .palette .q { display: flex; gap: 8px; align-items: center; color: var(--ink); font-weight: 500; }
-.demo .palette .q::before { content: '⌘K'; font-size: 11px; padding: 2px 6px; border-radius: 6px; background: var(--line); color: var(--muted); }
+.demo .palette .q::before { content: '⌘P'; font-size: 11px; padding: 2px 6px; border-radius: 6px; background: var(--line); color: var(--muted); }
 .demo .palette .hit { margin-top: 8px; padding: 7px 9px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: 13px; }
 .keys { position: absolute; left: 50%; bottom: 16px; translate: -50% 0; display: flex; gap: 6px; height: 34px; pointer-events: none; }
 .keycap, .cap {

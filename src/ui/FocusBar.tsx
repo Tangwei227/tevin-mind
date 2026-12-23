@@ -2,21 +2,23 @@ import { ChevronRight, Focus, X } from 'lucide-react'
 import { focusPath } from '../core/focus'
 import { activeFocus, enterFocus, exitFocus, useDoc } from '../state/doc'
 import { fitCurrent } from './commands'
+import { useT } from '../i18n'
 
 /** Breadcrumb shown in focus mode: click an ancestor to widen the view, or leave focus mode. */
 export function FocusBar() {
+  const tr = useT()
   const doc = useDoc((s) => s.doc)
   const focus = useDoc(activeFocus)
   if (!doc || !focus) return null
   const path = focusPath(doc, focus)
-  const label = (id: string) => doc.nodes[id].text.replace(/\s+/g, ' ').trim() || 'New idea'
+  const label = (id: string) => doc.nodes[id].text.replace(/\s+/g, ' ').trim() || tr('New idea', '新想法')
   const go = (id: string) => {
     if (id === doc.root) exitFocus()
     else enterFocus(id)
     setTimeout(() => fitCurrent(), 30)
   }
   return (
-    <nav aria-label="Focus path" className="glass rise absolute left-1/2 top-16 z-20 flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-1 rounded-xl py-1.5 pl-3 pr-1.5 text-[13px]">
+    <nav aria-label={tr('Focus path', '聚焦路径')} className="glass editor-floating rise absolute left-1/2 top-16 z-20 flex max-w-[calc(100vw-24px)] -translate-x-1/2 items-center gap-1 rounded-xl py-1.5 pl-3 pr-1.5 text-[13px]">
       <Focus size={14} className="shrink-0 text-accent" aria-hidden />
       <ol className="flex min-w-0 items-center gap-0.5 overflow-hidden">
         {path.map((id, i) => (
@@ -32,7 +34,7 @@ export function FocusBar() {
           </li>
         ))}
       </ol>
-      <button className="btn icon ml-1" style={{ width: 26, height: 26 }} aria-label="Leave focus mode" title="Leave focus mode (Esc)" onClick={() => go(doc.root)}>
+      <button className="btn icon ml-1" style={{ width: 26, height: 26 }} aria-label={tr('Leave focus mode', '退出聚焦模式')} title={tr('Leave focus mode (Esc)', '退出聚焦模式 (Esc)')} onClick={() => go(doc.root)}>
         <X size={14} />
       </button>
     </nav>

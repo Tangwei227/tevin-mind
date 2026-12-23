@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { sanitizeDoc } from '../core/outline'
 import { isTauri } from '../io/env'
 import { docFromText, tauriAssets } from '../io/storage'
@@ -30,7 +31,7 @@ export async function loadHistory(mapId: string): Promise<HistoryResult> {
 /** The map as it was in a commit. Images are read from the vault's asset files. */
 export async function loadVersionDoc(mapId: string, sha: string): Promise<MapDoc> {
   const git = vaultGit()
-  if (!git) throw new Error('History needs the desktop app')
+  if (!git) throw new Error(t('History needs the desktop app', '请在桌面版中查看历史版本'))
   return docFromText(await loadVersionText(git, mapId, sha), tauriAssets)
 }
 

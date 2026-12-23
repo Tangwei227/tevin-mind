@@ -1,6 +1,6 @@
 # Writing a Mindroot plugin
 
-A plugin can add **commands** (they appear in the `⌘K` palette), **status chips** (small items in the header), a **settings panel** (a tab in Settings), and **listeners for app events**. The built-in Git sync is a plugin that uses only this API (`src/plugins/builtin/sync`).
+A plugin can add **commands** (they appear in the `⌘P` palette), **status chips** (small items in the header), a **settings panel** (a tab in Settings), and **listeners for app events**. The built-in Git sync is a plugin that uses only this API (`src/plugins/builtin/sync`).
 
 ## Install a plugin
 

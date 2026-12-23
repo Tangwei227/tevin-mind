@@ -100,7 +100,7 @@ test('the command palette finds the download with "install"', async ({ page }) =
   await setUp(page, MAC, '9.8.7')
   await page.getByRole('banner').getByRole('button', { name: 'New map' }).click()
   await expect(page.locator('[data-node-id]').first()).toBeVisible()
-  await page.keyboard.press(`${process.platform === 'darwin' ? 'Meta' : 'Control'}+k`)
+  await page.keyboard.press(`${process.platform === 'darwin' ? 'Meta' : 'Control'}+p`)
   await page.keyboard.type('install')
   await page.keyboard.press('Enter')
   await expect(page.getByRole('dialog', { name: 'Download the desktop app' })).toBeVisible()
