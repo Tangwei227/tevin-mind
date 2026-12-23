@@ -202,7 +202,7 @@ export function buildCommands(includePlugins = true): Command[] {
     { ...c('Help', 'tour', 'Show the quick tour', '查看新手引导', () => startTour(true)), keywords: 'tour tutorial guide intro start' },
     c('Help', 'settings', 'Settings and plugins…', '设置与插件…', () => ui.setSettings(true, 'general'), `${modKey} ,`),
   ]
-  if (!isTauri) list.push({ ...c('Help', 'download', 'Download the desktop app', '下载桌面应用', () => ui.setDownload(true)), keywords: 'download install installer mac windows linux dmg exe app' })
+  if (!isTauri && import.meta.env.MODE !== 'pages') list.push({ ...c('Help', 'download', 'Download the desktop app', '下载桌面应用', () => ui.setDownload(true)), keywords: 'download install installer mac windows linux dmg exe app' })
   for (const l of LAYOUTS) list.push(c('Layout', `layout-${l.id}`, `Layout: ${l.name}`, `布局 · ${l.name}`, () => setLayout(l.id)))
   for (const e of EDGES) list.push(c('Lines', `edge-${e.id}`, `Lines: ${e.name}`, `连线 · ${e.name}`, () => setEdge(e.id)))
   for (const theme of THEMES) list.push(c('Theme', `theme-${theme.id}`, `Colour theme: ${theme.name}`, `配色 · ${mapLabel(theme)}`, () => setMapTheme(theme.id)))

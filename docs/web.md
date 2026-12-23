@@ -1,5 +1,12 @@
 # The web version
 
+## Tevin Mind · GitHub Pages
+
+运行 `pnpm build:pages`，在项目根目录执行 `python3 -m http.server 4180 --bind 127.0.0.1 --directory .pages-build`，然后打开 [中文首页](http://127.0.0.1:4180/tevin-mind/)、[英文首页](http://127.0.0.1:4180/tevin-mind/en/) 或[网页版](http://127.0.0.1:4180/tevin-mind/app/)。主页模板与样式位于 `site/pages/`，两种语言共用同一个编辑器。推送到 `main` 后，Pages 工作流只部署 `.pages-build/tevin-mind/`。
+
+For the bilingual project site, run `pnpm build:pages` and serve `.pages-build/` at the server root. Visit `/tevin-mind/` for Chinese, `/tevin-mind/en/` for English and `/tevin-mind/app/` for the shared editor. The GitHub Pages workflow deploys on pushes to `main`. The following guide covers the separate upstream, root-hosted website.
+
+
 Mindroot also runs in a browser. The web version is the same app as the desktop app, built to static files. The app itself needs no server program and no account: each map is saved in the browser of the user (IndexedDB). The optional Cloud sync adds an account and a sync server (see [sync-cloud.md](sync-cloud.md)).
 
 The public copy is at <https://mindroot.app>.

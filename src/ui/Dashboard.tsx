@@ -115,8 +115,8 @@ export function Dashboard() {
     >
       <header data-tauri-drag-region className={`drag-region flex h-14 shrink-0 items-center gap-2 border-b border-line px-3 sm:gap-3 sm:px-4 ${isMac && isTauri ? 'mac-inset' : ''}`}>
         <div className="no-drag flex items-center gap-2.5">
-          <img src="/favicon.svg" alt="" width={26} height={26} />
-          <span className="hidden text-[15px] font-semibold tracking-tight sm:inline">Mindroot</span>
+          <img src={import.meta.env.BASE_URL + 'favicon.svg'} alt="" width={26} height={26} />
+          <span className="hidden text-[15px] font-semibold tracking-tight sm:inline">{import.meta.env.MODE === 'pages' ? 'Tevin Mind' : 'Mindroot'}</span>
         </div>
         <div className="no-drag relative mx-auto min-w-0 w-full max-w-md flex-1">
           <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
@@ -140,7 +140,7 @@ export function Dashboard() {
           <StatusSlot />
           <button className="btn icon" aria-label={tr('Settings', '设置')} title={tr(`Settings and plugins (${modKey},)`, `设置与插件（${modKey},）`)} onClick={() => ui.setSettings(true, 'general')}><Settings size={16} /></button>
           <button className="btn icon" aria-label={tr(`Theme: ${mode}`, `主题：${themeLabel}`)} title={tr(`Appearance: ${mode}`, `外观：${themeLabel}`)} onClick={cycleTheme}><ThemeIcon size={16} /></button>
-          {!isTauri && visitorOs !== 'mobile' && (
+          {!isTauri && import.meta.env.MODE !== 'pages' && visitorOs !== 'mobile' && (
             <button className="btn bordered ml-1" aria-label={tr('Download the desktop app', '下载桌面版')} title={tr('Download the desktop app', '下载桌面版')} onClick={() => ui.setDownload(true)}>
               <Download size={15} /> <span className="hidden lg:inline">{tr('Download', '下载')}</span>
             </button>
@@ -441,7 +441,10 @@ function WebNotice() {
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
         <p className="min-w-0 flex-1">
           {tr('Your maps are saved in this browser only. Export a map to keep a backup. Git sync and quick capture are in the ', '导图仅保存在此浏览器中，请导出备份。如需 Git 同步和快速记录，请使用')}
-          <button className="font-medium text-accent hover:underline" onClick={() => ui.setDownload(true)}>{tr('desktop app', '桌面版')}</button>{tr('.', '。')}
+          {import.meta.env.MODE === 'pages'
+            ? <a className="font-medium text-accent hover:underline" href={import.meta.env.BASE_URL + tr('en/#desktop', '#desktop')}>{tr('desktop app', '桌面版')}</a>
+            : <button className="font-medium text-accent hover:underline" onClick={() => ui.setDownload(true)}>{tr('desktop app', '桌面版')}</button>}
+          {tr('.', '。')}
         </p>
         <InstallHint />
       </div>

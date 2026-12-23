@@ -4,10 +4,12 @@ export type Language = 'en' | 'zh'
 const key = 'mr.language'
 
 function readLanguage(): Language {
+  const fallback = import.meta.env.MODE === 'pages' ? 'zh' : 'en'
   try {
-    return localStorage.getItem(key) === 'zh' ? 'zh' : 'en'
+    const stored = localStorage.getItem(key)
+    return stored === 'zh' || stored === 'en' ? stored : fallback
   } catch {
-    return 'en'
+    return fallback
   }
 }
 
@@ -26,6 +28,16 @@ export function setLanguage(language: Language) {
 if (typeof window !== 'undefined') {
   const updateDocument = (language: Language) => {
     document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en'
+  }
+  // Consume the language once, so subsequent Settings changes survive a reload.
+  if (import.meta.env.MODE === 'pages') {
+    const url = new URL(window.location.href)
+    const lang = url.searchParams.get('lang')
+    if (lang === 'zh' || lang === 'en') {
+      setLanguage(lang)
+      url.searchParams.delete('lang')
+      history.replaceState(history.state, '', url)
+    }
   }
   updateDocument(getLanguage())
   useLanguage.subscribe(updateDocument)

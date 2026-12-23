@@ -9,7 +9,9 @@
 
 const BUILD = '__BUILD__'
 const PRECACHE = /*__PRECACHE__*/ []
-const CACHE = `mindroot-${BUILD}`
+const base = new URL(self.registration.scope).pathname
+const cachePrefix = base === '/' ? 'mindroot-' : 'tevin-mind-' + base
+const CACHE = cachePrefix + BUILD
 const APP_PAGE = '/app/'
 
 self.addEventListener('install', (event) => {
@@ -21,7 +23,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('mindroot-') && k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith(cachePrefix) && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   )
 })
@@ -30,15 +32,16 @@ self.addEventListener('fetch', (event) => {
   const req = event.request
   if (req.method !== 'GET') return
   const url = new URL(req.url)
-  if (url.origin !== self.location.origin) return
+  if (url.origin !== self.location.origin || !url.pathname.startsWith(base)) return
+  const path = url.pathname.slice(base.length - 1)
   // The relay and other services are on other origins. A path under /api/ (hosted sync, later) must always go to the network.
-  if (url.pathname.startsWith('/api/')) return
+  if (path.startsWith('/api/')) return
 
   if (req.mode === 'navigate') {
-    if (url.pathname === '/app' || url.pathname.startsWith(APP_PAGE)) event.respondWith(appPage(req))
+    if (path === '/app' || path.startsWith(APP_PAGE)) event.respondWith(appPage(req))
     return
   }
-  if (url.pathname.startsWith('/assets/')) event.respondWith(cacheFirst(req))
+  if (path.startsWith('/assets/')) event.respondWith(cacheFirst(req))
   else event.respondWith(staleWhileRevalidate(req))
 })
 
@@ -46,10 +49,10 @@ async function appPage(req) {
   const cache = await caches.open(CACHE)
   try {
     const res = await fetch(req, { cache: 'no-cache', signal: AbortSignal.timeout(4000) })
-    if (res.ok) cache.put(APP_PAGE, res.clone())
+    if (res.ok) cache.put(base + APP_PAGE.slice(1), res.clone())
     return res
   } catch {
-    return (await cache.match(APP_PAGE)) || Response.error()
+    return (await cache.match(base + APP_PAGE.slice(1))) || Response.error()
   }
 }
 

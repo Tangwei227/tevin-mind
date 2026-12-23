@@ -1,0 +1,110 @@
+* { box-sizing: border-box }
+:root {
+  --ink: #112d2a;
+  --teal: #087b6c;
+  --quiet: #506662;
+  --line: #dbe5e1;
+  --paper: #fcfdfb;
+  --wash: #edf6f2;
+  font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft Yahei", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  scroll-padding-top: 36px;
+}
+body { margin: 0; background: radial-gradient(ellipse 80% 620px at 50% 550px, #d8f1e8, transparent) }
+a { color: inherit; text-decoration: none }
+a:hover, summary:hover { color: var(--teal) }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 5px }
+header, footer, main { width: min(1100px, 90%); margin: auto }
+header, nav, .brand, .language, .actions, .primary, .secondary, .text, footer, .views, .start {
+  display: flex; align-items: center; gap: 10px;
+}
+header, footer { height: 86px; font-size: 15px; gap: 32px }
+.brand { font-size: 21px; font-weight: 720; letter-spacing: -.8px; margin-right: auto }
+nav { gap: 32px }
+.language { border-left: 1px solid var(--line); padding-left: 25px; gap: 7px }
+.hero { padding: clamp(52px, 6.5vw, 90px) 0 48px; text-align: center }
+h1, h2, h3, p, dd, dl, blockquote { margin: 0 }
+h1 { font-size: clamp(44px, 5.25vw, 76px); line-height: 1.16; letter-spacing: -.045em; text-wrap: balance }
+:lang(en) h1 { line-height: 1.02; font-size: clamp(54px, 6vw, 82px); letter-spacing: -.039em }
+em { font-style: normal; color: var(--teal) }
+p, footer { color: var(--quiet) }
+.hero p { max-width: 600px; margin: 23px auto 29px; line-height: 1.8; font-size: 18px; text-wrap: pretty }
+.actions { justify-content: center; gap: 14px }
+.primary, .secondary, .text { width: fit-content; font-weight: 600 }
+.primary, .secondary { justify-content: center; padding: 12px 23px; border-radius: 11px; min-height: 52px }
+.primary, .primary:hover { background: var(--teal); color: white }
+.primary:hover { background: #075f54 }
+.secondary { border: 1px solid #c4d5ce; background: var(--paper) }
+.secondary:hover { border-color: var(--teal) }
+.preview { text-align: center; position: relative; margin-bottom: 85px }
+.preview input { position: absolute; width: 1px; height: 1px; opacity: 0 }
+.views { width: fit-content; margin: 0 auto 17px; padding: 4px; border-radius: 11px; background: #d8eae4; gap: 2px; font-size: 14px }
+.views label { padding: 5px 20px; border-radius: 8px; cursor: pointer; font-weight: 560 }
+#canvas:checked ~ .views label:first-child, #outline:checked ~ .views label:last-child {
+  background: white; box-shadow: 0 1px 4px #14392a21; color: #05675b
+}
+.preview input:focus-visible ~ .views { outline: 3px solid var(--teal); outline-offset: 3px }
+.frame { overflow: hidden; border: 1px solid #163b302e; border-radius: 19px; box-shadow: 0 35px 90px -45px #12382f4d, 0 6px 18px -8px #15382817 }
+.frame a { display: block; cursor: zoom-in }
+.frame img { display: block; width: 100%; height: auto }
+#canvas:checked ~ .frame a:last-child, #outline:checked ~ .frame a:first-child { display: none }
+.preview p { margin-top: 24px; font-size: 14px }
+.preview p a, .text { color: var(--teal); font-weight: 600; white-space: nowrap }
+.preview p a:hover, .text:hover, footer a:hover { text-decoration: underline; text-underline-offset: 4px }
+.split { display: grid; grid-template-columns: 40% 53%; justify-content: space-between; padding: 82px 0; border-top: 1px solid var(--line) }
+h2 { font-size: clamp(30px, 3vw, 41px); line-height: 1.22; letter-spacing: -.04em; text-wrap: balance }
+h2 + p { max-width: 39ch; margin: 19px 0; line-height: 1.85 }
+h3, summary { font-size: 18px; font-weight: 640 }
+.prompts { background: var(--wash); padding: 32px 36px; border-radius: 18px }
+.prompts h3 { color: var(--teal); font-size: 14px }
+blockquote { font-size: 19px; margin-top: 6px }
+blockquote + h3, .steps p + h3 { margin-top: 24px }
+dl div { display: flex; justify-content: space-between; padding: 12px 0; align-items: center }
+dl div + div, details + details { border-top: 1px solid var(--line) }
+kbd { font: 550 15px/1.5 ui-monospace, monospace; display: block; background: white; border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 7px; padding: 1px 10px }
+.steps p { margin-top: 6px }
+summary { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; cursor: pointer; list-style: none; gap: 20px }
+summary::-webkit-details-marker { display: none }
+summary::after { content: '+'; color: var(--teal); font-size: 25px; font-weight: 400; line-height: 1 }
+details[open] summary::after { content: '−' }
+details p { padding-bottom: 22px }
+details:first-child summary, dl div:first-child { padding-top: 0 }
+.start { padding: 50px 5%; background: var(--wash); border-radius: 22px; justify-content: space-between }
+footer { font-size: 14px; gap: 20px; margin: 25px auto }
+footer span { margin-right: auto }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth }
+  a, .views label { transition: color .18s, background-color .18s, border-color .18s }
+  .frame a { animation: reveal .26s ease-out }
+  @keyframes reveal { from { opacity: .35 } }
+}
+@media (max-width: 760px) {
+  header { height: 68px; gap: 15px; font-size: 14px }
+  nav a:not(:last-child) { display: none }
+  .brand { font-size: 18px; gap: 7px }
+  .brand img { width: 27px; height: 27px }
+  .language { padding-left: 13px }
+  .hero { padding: 46px 0 32px }
+  h1 { font-size: clamp(34px, 9.4vw, 55px) }
+  :lang(en) h1 { font-size: clamp(36px, 10vw, 58px) }
+  em { display: inline-block }
+  .hero p { font-size: 16px; margin: 18px auto 24px }
+  .primary, .secondary { padding: 11px 16px; font-size: 15px; min-height: 46px }
+  .actions { gap: 9px; flex-wrap: wrap }
+  .frame { border-radius: 10px }
+  .preview { margin-bottom: 44px }
+  .preview p a { display: block; margin-top: 5px }
+  .split { grid-template-columns: 100%; gap: 28px; padding: 45px 0 }
+  .split h2 + p:last-child { margin-bottom: 0 }
+  .prompts { padding: 24px }
+  blockquote, summary { font-size: 17px }
+  .start { flex-direction: column; text-align: center; gap: 20px; padding: 36px 10px }
+  footer { font-size: 13px; gap: 13px }
+}
+@media (max-width: 400px) {
+  .language svg { display: none }
+  .brand { font-size: 16px }
+  header { gap: 10px }
+  .actions a { font-size: 14px; padding-inline: 12px }
+}
