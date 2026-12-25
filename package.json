@@ -1,16 +1,16 @@
 {
   "name": "mindroot",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "A fast, keyboard-first, local-first mind-mapping app for the desktop, with Git sync, plugins and live collaboration.",
   "author": "Farhad (https://github.com/falhad)",
-  "homepage": "https://mindroot.app",
+  "homepage": "https://pages.xiaotangtevin.top/tevin-mind/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/falhad/mindroot.git"
+    "url": "git+https://github.com/Tangwei227/tevin-mind.git"
   },
   "bugs": {
-    "url": "https://github.com/falhad/mindroot/issues"
+    "url": "https://github.com/Tangwei227/tevin-mind/issues"
   },
   "keywords": [
     "mind-map",

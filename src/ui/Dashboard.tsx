@@ -140,7 +140,7 @@ export function Dashboard() {
           <StatusSlot />
           <button className="btn icon" aria-label={tr('Settings', '设置')} title={tr(`Settings and plugins (${modKey},)`, `设置与插件（${modKey},）`)} onClick={() => ui.setSettings(true, 'general')}><Settings size={16} /></button>
           <button className="btn icon" aria-label={tr(`Theme: ${mode}`, `主题：${themeLabel}`)} title={tr(`Appearance: ${mode}`, `外观：${themeLabel}`)} onClick={cycleTheme}><ThemeIcon size={16} /></button>
-          {!isTauri && import.meta.env.MODE !== 'pages' && visitorOs !== 'mobile' && (
+          {!isTauri && visitorOs !== 'mobile' && (
             <button className="btn bordered ml-1" aria-label={tr('Download the desktop app', '下载桌面版')} title={tr('Download the desktop app', '下载桌面版')} onClick={() => ui.setDownload(true)}>
               <Download size={15} /> <span className="hidden lg:inline">{tr('Download', '下载')}</span>
             </button>

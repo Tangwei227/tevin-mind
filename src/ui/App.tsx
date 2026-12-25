@@ -15,7 +15,6 @@ import { ConfirmDialog, HelpDialog, PromptDialog, Toasts } from './Overlays'
 import { DownloadDialog } from './DownloadDialog'
 import { SettingsDialog } from './SettingsDialog'
 import { Capture } from './Capture'
-import { autoCheckEnabled, updater, useUpdater } from '../io/updater'
 import { registerCaptureShortcut } from '../io/captureShortcut'
 import { appendToInbox, getShortcut } from '../state/capture'
 
@@ -48,18 +47,6 @@ async function installCapture() {
       .catch((err) => toast(t('Could not add to the Inbox: ', '无法添加到收件箱：') + (err instanceof Error ? err.message : err), 'error'))
   })
   await registerCaptureShortcut(getShortcut())
-  installUpdateCheck()
-}
-
-/** A quiet check a few seconds after start. If there is an update, a message offers the details. Errors stay silent. */
-function installUpdateCheck() {
-  if (!autoCheckEnabled()) return
-  setTimeout(() => {
-    void updater.check().then(() => {
-      const s = useUpdater.getState().state
-      if (s.kind === 'available') toast(t(`Mindroot ${s.version} is available`, `Mindroot ${s.version} 可供更新`), 'info', { label: t('See details', '查看详情'), run: () => ui.setSettings(true, 'general') }, 12_000)
-    })
-  }, 8000)
 }
 
 /** On close: save, let plugins finish (the Git sync pushes), then really quit. */

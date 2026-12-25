@@ -8,6 +8,7 @@ export function render(lang, base, origin) {
   const home = base + t('', 'en/')
   const app = base + 'app/?lang=' + lang
   const readme = repo + '/blob/main/' + t('README.md', 'README.en.md')
+  const releases = repo + '/releases'
   const build = readme + t('#从源码构建', '#build-from-source')
   const title = t('Tevin Mind · 支持智能体的思维导图', 'Tevin Mind · Mind maps for you and your agent')
   const description = t('用键盘写大纲，在画布上整理分支。桌面版内置 MCP，让 Codex、Claude Code 和 Cursor 按你的授权读图、编辑和导出。',
@@ -71,7 +72,7 @@ export function render(lang, base, origin) {
     <p>${description}</p>
     <div class="actions">
       <a class="primary" href="${app}">${t('打开网页版','Open web editor')} ${arrow}</a>
-      <a class="secondary" href="${readme}">${t('使用指南','Read the guide')}</a>
+      <a class="secondary" href="${releases}">${t('下载桌面版','Get desktop app')}</a>
     </div>
   </section>
   <section class="preview" aria-label="${t('编辑器预览','Editor preview')}">
@@ -110,7 +111,8 @@ export function render(lang, base, origin) {
   </section>
   <section id="desktop" class="split">
     <div><h2>${t('连接桌面导图库','Connect your desktop library')}</h2>
-      <p>${t('桌面版内置 MCP，无需单独启动服务。当前版本提供源码构建方式。','The desktop app runs MCP for you. Build this version from source to get started.')}</p>
+      <p>${t('桌面版内置 MCP，无需单独启动服务。安装包沿用 Mindroot 名称，请按系统和芯片架构选择。','The desktop app runs MCP for you. Choose the Mindroot installer for your operating system and processor.')}</p>
+      <a class="text" href="${readme}">${t('使用指南','Read the guide')} ${arrow}</a>
       <a class="text" href="${build}">${t('从源码构建桌面版','Build the desktop app')} ${arrow}</a>
     </div>
     <div class="steps">

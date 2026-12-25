@@ -8,7 +8,7 @@
 
 [简体中文](README.md) · [English](README.en.md)
 
-[项目主页](https://pages.xiaotangtevin.top/tevin-mind/) · [打开网页版](https://pages.xiaotangtevin.top/tevin-mind/app/?lang=zh) · [连接智能体](docs/mcp.md) · [从源码构建](#从源码构建)
+[项目主页](https://pages.xiaotangtevin.top/tevin-mind/) · [打开网页版](https://pages.xiaotangtevin.top/tevin-mind/app/?lang=zh) · [下载桌面版](https://github.com/Tangwei227/tevin-mind/releases) · [连接智能体](docs/mcp.md) · [从源码构建](#从源码构建)
 
 </div>
 
@@ -64,7 +64,9 @@
 
 ## 从源码构建
 
-本仓库尚未发布桌面安装包。开发环境请准备 Node.js 24、pnpm 和 Git。构建桌面版还需要 Rust 和 [Tauri 系统依赖](https://tauri.app/start/prerequisites/)。
+从 [GitHub Releases](https://github.com/Tangwei227/tevin-mind/releases) 获取桌面安装包和更新。安装前请核对系统、芯片架构和校验值。
+
+开发环境请准备 Node.js 24、pnpm 和 Git。构建桌面版还需要 Rust 和 [Tauri 系统依赖](https://tauri.app/start/prerequisites/)。
 
 ```sh
 git clone https://github.com/Tangwei227/tevin-mind.git

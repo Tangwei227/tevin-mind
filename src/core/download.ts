@@ -52,10 +52,10 @@ export interface Download {
   url: string
 }
 
-export const REPO_URL = 'https://github.com/falhad/mindroot'
+export const REPO_URL = 'https://github.com/Tangwei227/tevin-mind'
 export const RELEASES_URL = `${REPO_URL}/releases/latest`
 /** Answers with the newest published release. It allows requests from a web page. */
-export const LATEST_RELEASE_API = 'https://api.github.com/repos/falhad/mindroot/releases/latest'
+export const LATEST_RELEASE_API = 'https://api.github.com/repos/Tangwei227/tevin-mind/releases/latest'
 
 const VERSION = /^\d+\.\d+\.\d+$/
 

@@ -6,7 +6,7 @@ Key facts:
 
 - Website: https://mindroot.app
 - Use it in the browser with no install and no sign-up: https://mindroot.app/app/
-- Desktop installers for macOS (Apple Silicon and Intel), Windows and Linux: https://github.com/falhad/mindroot/releases/latest
+- Desktop installers for macOS (Apple Silicon and Intel), Windows and Linux: https://github.com/Tangwei227/tevin-mind/releases/latest
 - Price: the app is free and needs no account. Syncing with Git is free; the optional hosted Cloud sync has a free plan and a paid plan. No telemetry in the desktop app.
 - Each map is one readable JSON Lines file. The app works fully offline.
 - Sync is done with the user's own Git repository. Two computers can edit the same map; changes merge idea by idea.
@@ -28,7 +28,7 @@ Key facts:
 ## Project
 
 - [Source code](https://github.com/falhad/mindroot): GitHub repository, MIT license
-- [Releases](https://github.com/falhad/mindroot/releases): installers and release notes
+- [Releases](https://github.com/Tangwei227/tevin-mind/releases): installers and release notes
 - [Security](https://raw.githubusercontent.com/falhad/mindroot/main/SECURITY.md): how the app protects data, and how to report a problem
 - [Contributing](https://raw.githubusercontent.com/falhad/mindroot/main/CONTRIBUTING.md): how to help
 

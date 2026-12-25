@@ -44,7 +44,7 @@ test('a Mac with Apple Silicon gets the Apple Silicon installer of the newest re
   const main = dialog.getByTestId('download-main')
   await expect(main).toContainText('Download for macOS')
   await expect(main).toContainText('Apple Silicon')
-  await expect(main).toHaveAttribute('href', 'https://github.com/falhad/mindroot/releases/download/v9.8.7/Mindroot_9.8.7_aarch64.dmg')
+  await expect(main).toHaveAttribute('href', 'https://github.com/Tangwei227/tevin-mind/releases/download/v9.8.7/Mindroot_9.8.7_aarch64.dmg')
   await expect(dialog).toContainText('Version 9.8.7')
   // The other Mac build is one click away.
   await expect(dialog.getByTestId('download-mac-intel')).toHaveAttribute('href', /Mindroot_9\.8\.7_x64\.dmg$/)
@@ -87,7 +87,7 @@ test('when GitHub does not answer, the links use the version of this build', asy
   const dialog = await openDialog(page)
   const href = await dialog.getByTestId('download-main').getAttribute('href')
   expect(href).toMatch(/\/releases\/download\/v(\d+\.\d+\.\d+)\/Mindroot_\1_aarch64\.dmg$/)
-  await expect(dialog.getByRole('link', { name: /All files and notes/ })).toHaveAttribute('href', 'https://github.com/falhad/mindroot/releases/latest')
+  await expect(dialog.getByRole('link', { name: /All files and notes/ })).toHaveAttribute('href', 'https://github.com/Tangwei227/tevin-mind/releases/latest')
 })
 
 test('a phone has no download button; the palette still explains', async ({ page }) => {

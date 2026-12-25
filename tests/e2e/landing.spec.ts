@@ -44,7 +44,7 @@ test('the download buttons offer the installer of the newest release for this co
   await open(page, { windows: true })
   const main = page.locator('#download [data-download-main]')
   await expect(main).toContainText('Download for Windows')
-  await expect(main).toHaveAttribute('href', 'https://github.com/falhad/mindroot/releases/download/v9.8.7/Mindroot_9.8.7_x64-setup.exe')
+  await expect(main).toHaveAttribute('href', 'https://github.com/Tangwei227/tevin-mind/releases/download/v9.8.7/Mindroot_9.8.7_x64-setup.exe')
   await expect(page.locator('.platform[data-os="windows"]')).toHaveClass(/here/)
   await expect(page.locator('[data-files="linux"] a')).toHaveCount(3)
   await expect(page.locator('[data-files="mac"] a').first()).toHaveAttribute('href', /Mindroot_9\.8\.7_aarch64\.dmg$/)

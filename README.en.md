@@ -8,7 +8,7 @@
 
 [简体中文](README.md) · [English](README.en.md)
 
-[Website](https://pages.xiaotangtevin.top/tevin-mind/en/) · [Open the editor](https://pages.xiaotangtevin.top/tevin-mind/app/?lang=en) · [Connect an agent](#connect-an-agent) · [Build from source](#build-from-source)
+[Website](https://pages.xiaotangtevin.top/tevin-mind/en/) · [Open the editor](https://pages.xiaotangtevin.top/tevin-mind/app/?lang=en) · [Desktop downloads](https://github.com/Tangwei227/tevin-mind/releases) · [Connect an agent](#connect-an-agent) · [Build from source](#build-from-source)
 
 </div>
 
@@ -64,7 +64,9 @@ Use the arrow to drag a selection box and the hand to pan. Explore six layouts, 
 
 ## Build from source
 
-This fork has no published desktop installers yet. Use Node.js 24, pnpm and Git. Desktop builds also require Rust and the [Tauri prerequisites](https://tauri.app/start/prerequisites/).
+Get installers and manual updates from [GitHub Releases](https://github.com/Tangwei227/tevin-mind/releases). Check the platform, architecture and checksum before installing.
+
+Use Node.js 24, pnpm and Git. Desktop builds also require Rust and the [Tauri prerequisites](https://tauri.app/start/prerequisites/).
 
 ```sh
 git clone https://github.com/Tangwei227/tevin-mind.git

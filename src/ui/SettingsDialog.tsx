@@ -1,6 +1,8 @@
 import { setLanguage, useLanguage, useT } from '../i18n'
 import { useEffect, useRef, useState } from 'react'
-import { autoCheckEnabled, setAutoCheck, updater, useUpdater } from '../io/updater'
+import { RELEASES_URL } from '../core/download'
+import { openExternal } from '../io/files'
+import { APP_VERSION } from '../io/release'
 import { askConfirm, toast } from '../state/ui'
 import { PluginGallery } from './PluginGallery'
 import { registerCaptureShortcut } from '../io/captureShortcut'
@@ -107,44 +109,15 @@ function General() {
   )
 }
 
-/** Check for a new version, install it, and restart. Updates are signed; anything else is refused. */
+/** This fork distributes manual updates until it has its own signing key. */
 function UpdateSettings() {
   const tr = useT()
-  const { state, current } = useUpdater()
-  const [auto, setAuto] = useState(autoCheckEnabled())
-  useEffect(() => {
-    void updater.load()
-  }, [])
-  const busy = state.kind === 'checking' || state.kind === 'downloading'
   return (
     <section>
-      <div className="label mb-2">{tr('Updates', '更新')}</div>
-      <p className="mb-2.5 text-[12.5px] text-muted">{tr(`You have Mindroot ${current || '…'}.`, `当前版本为 Mindroot ${current || '…'}。`)}</p>
-      <div className="flex flex-wrap items-center gap-2.5">
-        {state.kind === 'available' ? (
-          <button className="btn primary" onClick={() => void updater.install()}>{tr(`Install version ${state.version}`, `安装版本 ${state.version}`)}</button>
-        ) : state.kind === 'ready' ? (
-          <button className="btn primary" onClick={() => void updater.restart()}>{tr('Restart to finish the update', '重启并完成更新')}</button>
-        ) : (
-          <button className="btn bordered" disabled={busy} onClick={() => void updater.check()}>{state.kind === 'checking' ? tr('Checking…', '正在检查…') : tr('Check for updates', '检查更新')}</button>
-        )}
-        <label className="flex cursor-pointer items-center gap-2 text-[12.5px]">
-          <input type="checkbox" className="h-4 w-4 accent-[var(--accent)]" checked={auto} onChange={(e) => { setAuto(e.target.checked); setAutoCheck(e.target.checked) }} />
-          {tr('Check when Mindroot starts', '启动 Mindroot 时检查更新')}
-        </label>
-      </div>
-      <div className="mt-2.5 text-[12.5px]" role="status" aria-live="polite" data-testid="update-status">
-        {state.kind === 'uptodate' && tr('You have the latest version.', '已是最新版本。')}
-        {state.kind === 'available' && (
-          <div>
-            <b>{tr(`Version ${state.version} is available.`, `发现新版本 ${state.version}。`)}</b>
-            {state.notes && <p className="mt-1 whitespace-pre-wrap text-muted" dir="auto">{state.notes}</p>}
-          </div>
-        )}
-        {state.kind === 'downloading' && tr(`Downloading… ${state.percent}%`, `正在下载… ${state.percent}%`)}
-        {state.kind === 'ready' && tr(`Version ${state.version} is installed. Restart to use it.`, `已安装版本 ${state.version}，重启后生效。`)}
-        {state.kind === 'error' && <span style={{ color: 'var(--danger)' }}>{state.message}</span>}
-      </div>
+      <div className="label mb-2">Tevin Mind {APP_VERSION}</div>
+      <button className="btn bordered" onClick={() => void openExternal(RELEASES_URL).catch(() => toast(RELEASES_URL, 'error'))}>
+        {tr('View releases on GitHub', '在 GitHub 查看最新版本')}
+      </button>
     </section>
   )
 }

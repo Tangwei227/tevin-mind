@@ -111,9 +111,6 @@ jobs:
         uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # action-v1.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Signs the update files (latest.json and the .sig files) so installed apps accept them. See docs/releasing.md.
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
           # macOS: APPLE_CERTIFICATE (base64 .p12), APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY,
           #        and for notarization APPLE_ID, APPLE_PASSWORD (app-specific), APPLE_TEAM_ID.
           APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
@@ -126,13 +123,13 @@ jobs:
           tauriScript: pnpm tauri
           args: ${{ matrix.args }}
           tagName: ${{ env.TAG }}
-          releaseName: Mindroot ${{ env.TAG }}
+          releaseName: Tevin Mind ${{ env.TAG }}
           releaseBody: |
             Installers for macOS (Apple Silicon and Intel), Windows and Linux.
 
             These builds are not code-signed unless signing secrets were set. See "Installing an unsigned build" in docs/releasing.md.
           releaseDraft: true
-          includeUpdaterJson: true
+          includeUpdaterJson: false
           prerelease: false
 
       - name: Build and release (unsigned installers)
@@ -140,18 +137,15 @@ jobs:
         uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # action-v1.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Signs the update files (latest.json and the .sig files) so installed apps accept them. See docs/releasing.md.
-          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           tauriScript: pnpm tauri
           args: ${{ matrix.args }}
           tagName: ${{ env.TAG }}
-          releaseName: Mindroot ${{ env.TAG }}
+          releaseName: Tevin Mind ${{ env.TAG }}
           releaseBody: |
             Installers for macOS (Apple Silicon and Intel), Windows and Linux.
 
             These builds are not code-signed unless signing secrets were set. See "Installing an unsigned build" in docs/releasing.md.
           releaseDraft: true
-          includeUpdaterJson: true
+          includeUpdaterJson: false
           prerelease: false

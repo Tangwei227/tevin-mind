@@ -54,7 +54,7 @@ describe('downloads', () => {
       'Mindroot_0.3.0_aarch64.dmg', 'Mindroot_0.3.0_x64.dmg', 'Mindroot_0.3.0_x64-setup.exe', 'Mindroot_0.3.0_x64_en-US.msi',
       'Mindroot_0.3.0_amd64.AppImage', 'Mindroot_0.3.0_amd64.deb', 'Mindroot-0.3.0-1.x86_64.rpm',
     ])
-    expect(list[0].url).toBe('https://github.com/falhad/mindroot/releases/download/v0.3.0/Mindroot_0.3.0_aarch64.dmg')
+    expect(list[0].url).toBe('https://github.com/Tangwei227/tevin-mind/releases/download/v0.3.0/Mindroot_0.3.0_aarch64.dmg')
   })
 
   it('offers the installer that fits the computer', () => {

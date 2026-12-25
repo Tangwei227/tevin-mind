@@ -5,7 +5,7 @@ Mindroot is a free, open-source mind-mapping app. It runs as a desktop app on ma
 - Website: https://mindroot.app
 - Web version (the app in the browser): https://mindroot.app/app/
 - Source code: https://github.com/falhad/mindroot
-- Download: https://github.com/falhad/mindroot/releases/latest
+- Download: https://github.com/Tangwei227/tevin-mind/releases/latest
 - Author: Farhad (GitHub: falhad)
 
 ## Who it is for
